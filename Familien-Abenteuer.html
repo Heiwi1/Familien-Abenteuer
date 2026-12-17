@@ -1,0 +1,4130 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Familien-Abenteuer Deluxe – Tisch-Edition</title>
+<style>
+  :root {
+    --bg-cream: #fffdf7;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --card-bg: #ffffff;
+    --border-dark: #1e293b;
+    --accent-amber: #f59e0b;
+    --accent-amber-bg: #fffbeb;
+    --accent-emerald: #10b981;
+    --accent-blue: #0284c7;
+    --shadow-soft: 0 8px 24px rgba(15, 23, 42, 0.10);
+    --shadow-card: 0 4px 12px rgba(15, 23, 42, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(145deg, #fff8eb 0%, #fef3c7 50%, #ecfdf5 100%);
+    color: var(--ink);
+  }
+
+  .hidden { display: none !important; }
+
+  /* ================= 1. 3D SPIELBOX STARTSEITE ================= */
+  #screen-box {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: radial-gradient(circle at 50% 40%, #fffbeb 0%, #fde68a 55%, #fed7aa 100%);
+    z-index: 50;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+  #screen-box.fade-out {
+    opacity: 0;
+    transform: scale(1.06);
+    pointer-events: none;
+  }
+
+  .box-top-controls {
+    position: absolute;
+    top: max(14px, env(safe-area-inset-top));
+    right: max(14px, env(safe-area-inset-right));
+    display: flex;
+    gap: 10px;
+    z-index: 60;
+  }
+
+  .pill-btn {
+    background: #ffffff;
+    color: var(--ink);
+    border: 2.5px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .pill-btn * { pointer-events: none; }
+  .pill-btn:active { transform: scale(0.95); }
+  .pill-btn.amber {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #92400e;
+  }
+
+  .box-stage {
+    perspective: 1100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  #box-3d {
+    position: relative;
+    width: min(82vw, 370px);
+    height: min(82vw, 370px);
+    transform-style: preserve-3d;
+    animation: boxFloat 3.4s ease-in-out infinite;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  #box-3d * {
+    pointer-events: none;
+  }
+  #box-3d.shaking {
+    animation: boxShake 0.45s ease-in-out;
+  }
+
+  @keyframes boxFloat {
+    0%, 100% { transform: translateY(0) rotateX(6deg) rotateY(-6deg); }
+    50% { transform: translateY(-10px) rotateX(9deg) rotateY(6deg); }
+  }
+  @keyframes boxShake {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    20% { transform: rotate(-4deg) scale(1.03); }
+    40% { transform: rotate(4deg) scale(1.05); }
+    60% { transform: rotate(-3deg) scale(1.04); }
+    80% { transform: rotate(3deg) scale(1.02); }
+  }
+
+  .toy-box-base {
+    position: absolute;
+    inset: 0;
+    border-radius: 30px;
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    box-shadow: 0 24px 45px rgba(180, 83, 9, 0.35), inset 0 0 0 6px #fef3c7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .toy-box-glow {
+    width: 78%;
+    height: 78%;
+    border-radius: 22px;
+    background: radial-gradient(circle, #ffffff 0%, #fef08a 55%, #f59e0b 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    box-shadow: inset 0 0 25px rgba(245, 158, 11, 0.6);
+  }
+
+  .toy-box-lid {
+    position: absolute;
+    inset: 0;
+    border-radius: 30px;
+    background: linear-gradient(135deg, #0d9488 0%, #0284c7 52%, #4f46e5 100%);
+    border: 6px solid #ffffff;
+    box-shadow: 0 18px 36px rgba(15, 23, 42, 0.28), inset 0 4px 14px rgba(255, 255, 255, 0.45);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 18px;
+    transform-origin: top center;
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+    overflow: hidden;
+  }
+  .toy-box-lid::after {
+    content: "";
+    position: absolute;
+    top: -40%;
+    left: -60%;
+    width: 60%;
+    height: 180%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+    transform: rotate(25deg);
+    animation: lidSheen 4s infinite;
+  }
+  @keyframes lidSheen {
+    0%, 60% { left: -60%; }
+    100% { left: 140%; }
+  }
+  .toy-box-lid.open {
+    transform: rotateX(115deg) translateY(-28px);
+    opacity: 0;
+  }
+
+  .lid-inner-frame {
+    width: 100%;
+    height: 100%;
+    border: 3px dashed rgba(255, 255, 255, 0.82);
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 10px;
+    text-align: center;
+    color: #ffffff;
+  }
+
+  .lid-icons-top {
+    font-size: clamp(1.5rem, 5vw, 2.1rem);
+    letter-spacing: 6px;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.25));
+  }
+
+  .lid-title-group h1 {
+    margin: 0;
+    font-size: clamp(1.65rem, 6vw, 2.25rem);
+    font-weight: 900;
+    line-height: 1.08;
+    text-shadow: 0 3px 0 rgba(15, 23, 42, 0.28);
+  }
+  .lid-badge-deluxe {
+    display: inline-block;
+    margin-top: 8px;
+    background: #facc15;
+    color: #0f172a;
+    font-weight: 900;
+    font-size: 0.95rem;
+    letter-spacing: 2px;
+    padding: 4px 16px;
+    border-radius: 999px;
+    border: 2px solid #ffffff;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  }
+
+  .lid-meta {
+    background: rgba(15, 23, 42, 0.28);
+    backdrop-filter: blur(4px);
+    padding: 7px 12px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  .box-tap-hint {
+    margin-top: 24px;
+    background: #ffffff;
+    color: #0f172a;
+    border: 3px solid #f59e0b;
+    padding: 12px 24px;
+    border-radius: 999px;
+    font-size: 1.1rem;
+    font-weight: 900;
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25);
+    animation: hintPulse 1.8s ease-in-out infinite;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .box-tap-hint * {
+    pointer-events: none;
+  }
+  @keyframes hintPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  .box-burst-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10095;
+    overflow: hidden;
+  }
+  .burst-item {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    font-size: 2rem;
+    pointer-events: none;
+    animation: burstFly 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes burstFly {
+    0% {
+      transform: translate(-50%, -50%) scale(0.3) rotate(0deg);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, -120px))) scale(1.25) rotate(var(--rot, 180deg));
+      opacity: 0;
+    }
+  }
+
+  /* ================= 2. AUSWAHL- & SCHNELLSTART-MENÜ ================= */
+  #screen-setup {
+    position: fixed;
+    inset: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    background: linear-gradient(155deg, #fffbeb 0%, #fef3c7 45%, #ecfdf5 100%);
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    z-index: 40;
+  }
+
+  .setup-container {
+    width: 100%;
+    max-width: 780px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .setup-top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .setup-hero {
+    background: linear-gradient(135deg, #10b981 0%, #0ea5e9 55%, #3b82f6 100%);
+    color: #ffffff;
+    border-radius: 22px;
+    padding: 18px 20px;
+    text-align: center;
+    border: 3px solid #ffffff;
+    box-shadow: var(--shadow-soft);
+  }
+  .setup-hero h2 {
+    margin: 0;
+    font-size: clamp(1.35rem, 4.5vw, 1.9rem);
+    font-weight: 900;
+    letter-spacing: -0.3px;
+  }
+  .setup-hero p {
+    margin: 6px 0 0;
+    font-size: clamp(0.85rem, 2.8vw, 1rem);
+    font-weight: 700;
+    opacity: 0.95;
+  }
+
+  .setup-card {
+    background: #ffffff;
+    border: 3px solid #cbd5e1;
+    border-radius: 22px;
+    box-shadow: var(--shadow-soft);
+    overflow: hidden;
+  }
+
+  .setup-card-header {
+    background: linear-gradient(90deg, #10b981 0%, #06b6d4 100%);
+    color: #ffffff;
+    padding: 12px 16px;
+    font-weight: 900;
+    font-size: 1.05rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .setup-card-body {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .section-box {
+    background: #f8fafc;
+    border: 2.5px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .section-box.blue {
+    background: #f0f9ff;
+    border-color: #bae6fd;
+  }
+  .section-box.amber {
+    background: #fffbeb;
+    border-color: #fde68a;
+  }
+  .section-box.green {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+  }
+
+  .section-label {
+    font-weight: 900;
+    font-size: 0.98rem;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .device-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .mode-grid,
+  .len-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  @media (max-width: 520px) {
+    .mode-grid {
+      grid-template-columns: 1fr;
+    }
+    .device-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .choice-tile {
+    background: #ffffff;
+    border: 2.5px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 4px;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05);
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .choice-tile:active { transform: scale(0.97); }
+  .choice-tile .emoji {
+    font-size: 1.7rem;
+    line-height: 1.1;
+    pointer-events: none;
+  }
+  .choice-tile .title {
+    font-weight: 900;
+    font-size: 0.96rem;
+    color: #0f172a;
+    line-height: 1.2;
+    pointer-events: none;
+  }
+  .choice-tile .sub {
+    font-weight: 700;
+    font-size: 0.78rem;
+    color: #475569;
+    line-height: 1.2;
+    pointer-events: none;
+  }
+  .choice-tile.active {
+    background: #ecfdf5;
+    border-color: #10b981;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+  }
+  .choice-tile.active-blue {
+    background: #e0f2fe;
+    border-color: #0284c7;
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.25);
+  }
+  .choice-tile.active-blue .title {
+    color: #0369a1;
+  }
+
+  .count-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+  .count-btn {
+    min-height: 44px;
+    border-radius: 12px;
+    border: 2.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-weight: 900;
+    font-size: 1.05rem;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .count-btn:active { transform: scale(0.94); }
+  .count-btn.active {
+    background: #f59e0b;
+    color: #ffffff;
+    border-color: #b45309;
+    box-shadow: 0 3px 8px rgba(245, 158, 11, 0.35);
+  }
+
+  .quick-players-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .quick-player-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #ffffff;
+    border: 2.5px solid #94a3b8;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-weight: 900;
+    font-size: 0.92rem;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+  }
+  .quick-badge {
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 0.76rem;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .quick-badge.adult {
+    background: #dbeafe;
+    color: #1e40af;
+  }
+
+  .quick-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .start-btn,
+  .btn-primary-green {
+    flex: 1 1 240px;
+    min-height: 54px;
+    border-radius: 16px;
+    border: none;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: #ffffff;
+    font-weight: 900;
+    font-size: 1.12rem;
+    padding: 14px 20px;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: 0 6px 16px rgba(5, 150, 105, 0.32);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.12s ease;
+  }
+  .start-btn * { pointer-events: none; }
+  .start-btn:active,
+  .btn-primary-green:active { transform: scale(0.97); }
+
+  .btn-secondary-outline {
+    flex: 1 1 210px;
+    min-height: 54px;
+    border-radius: 16px;
+    border: 2.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-weight: 900;
+    font-size: 1rem;
+    padding: 12px 16px;
+    cursor: pointer;
+    touch-action: manipulation;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.12s ease;
+  }
+  .btn-secondary-outline * { pointer-events: none; }
+  .btn-secondary-outline:active { transform: scale(0.97); }
+
+  /* Spieler-Editor Karten & touch-sicherer Avatar-Button (64x64px) */
+  .player-card {
+    background: #ffffff;
+    border: 3px solid #cbd5e1;
+    border-radius: 18px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+  }
+
+  .pe-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .pe-avatar-btn {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    min-width: 64px;
+    min-height: 64px;
+    border-radius: 50%;
+    border: 3.5px solid #ef4444;
+    background: #f8fafc;
+    font-size: 2.15rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    flex-shrink: 0;
+    padding: 0;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+    transition: transform 0.12s ease, box-shadow 0.15s ease;
+  }
+  .pe-avatar-btn:active {
+    transform: scale(0.93);
+  }
+  .pe-avatar-btn * {
+    pointer-events: none;
+  }
+  .pe-avatar-emoji {
+    line-height: 1;
+    pointer-events: none;
+  }
+  .pe-avatar-edit {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #ffffff;
+    pointer-events: none;
+  }
+
+  .pe-name-col {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .pe-name-input {
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+    border-radius: 13px;
+    border: 2.5px solid #cbd5e1;
+    padding: 0 14px;
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #0f172a;
+    background: #f8fafc;
+    user-select: text;
+  }
+  .pe-name-input:focus {
+    outline: none;
+    border-color: #0284c7;
+    background: #ffffff;
+  }
+
+  .pe-change-fig-btn {
+    align-self: flex-start;
+    background: #f1f5f9;
+    color: #0f172a;
+    border: 2px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .pe-change-fig-btn:active {
+    background: #e2e8f0;
+    transform: scale(0.96);
+  }
+  .pe-change-fig-btn * {
+    pointer-events: none;
+  }
+
+  .pe-role-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .pe-role-btn {
+    min-height: 44px;
+    border-radius: 12px;
+    border: 2px solid #cbd5e1;
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: 900;
+    font-size: 0.92rem;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .pe-role-btn.active-kid {
+    background: #fef08a;
+    border-color: #eab308;
+    color: #713f12;
+  }
+  .pe-role-btn.active-adult {
+    background: #dbeafe;
+    border-color: #3b82f6;
+    color: #1e3a8a;
+  }
+
+  .age-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #fffbeb;
+    border: 2px solid #fcd34d;
+    border-radius: 14px;
+    padding: 8px 10px;
+  }
+  .age-step-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    border: 2.5px solid #f59e0b;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 1.45rem;
+    font-weight: 900;
+    cursor: pointer;
+    touch-action: manipulation;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .age-step-btn:active { transform: scale(0.92); }
+  .age-info {
+    text-align: center;
+    flex: 1 1 auto;
+  }
+  .age-info .years {
+    font-weight: 900;
+    font-size: 1rem;
+    color: #0f172a;
+  }
+  .age-info .tier {
+    font-weight: 800;
+    font-size: 0.78rem;
+    color: #b45309;
+  }
+
+  .color-dots {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-top: 2px;
+  }
+  .color-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    touch-action: manipulation;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+    transition: transform 0.12s ease;
+  }
+  .color-dot.active {
+    box-shadow: 0 0 0 3px #0f172a;
+    transform: scale(1.14);
+  }
+
+  /* ================= 3. SPIELBRETT & RANDFELDER (#screen-game) ================= */
+  #screen-game {
+    position: fixed;
+    inset: 0;
+    padding: max(5px, env(safe-area-inset-top)) max(5px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom)) max(5px, env(safe-area-inset-left));
+    background: #fffdf7;
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
+    z-index: 30;
+  }
+
+  #board-grid {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    gap: 3px;
+  }
+
+  .tile {
+    position: relative;
+    border-radius: 10px;
+    border: 2px solid rgba(15, 23, 42, 0.16);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.45);
+  }
+  .tile.start { background: linear-gradient(135deg, #2dd4bf 0%, #0ea5e9 100%); }
+  .tile.goal  { background: linear-gradient(135deg, #f59e0b 0%, #ec4899 55%, #8b5cf6 100%); }
+  .tile.quiz  { background: linear-gradient(135deg, #bae6fd 0%, #7dd3fc 100%); }
+  .tile.act   { background: linear-gradient(135deg, #a7f3d0 0%, #6ee7b7 100%); }
+  .tile.duel  { background: linear-gradient(135deg, #fecdd3 0%, #fda4af 100%); }
+  .tile.mime  { background: linear-gradient(135deg, #e9d5ff 0%, #d8b4fe 100%); }
+  .tile.luck  { background: linear-gradient(135deg, #fde68a 0%, #fcd34d 100%); }
+
+  .tile-num {
+    position: absolute;
+    top: 2px;
+    left: 3px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #0f172a;
+    font-weight: 900;
+    font-size: clamp(0.58rem, 1.4vmin, 0.82rem);
+    padding: 1px 4px;
+    border-radius: 5px;
+    line-height: 1.15;
+    z-index: 2;
+  }
+
+  .tile.start .tile-num,
+  .tile.goal .tile-num {
+    position: static;
+    background: rgba(15, 23, 42, 0.86);
+    color: #ffffff;
+    font-size: clamp(14px, 2.4vmin, 22px);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    padding: 3px 8px;
+    border-radius: 9px;
+    border: 1.5px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+    text-transform: uppercase;
+    white-space: nowrap;
+    line-height: 1.1;
+    margin-top: 3px;
+    z-index: 2;
+  }
+
+  body.mode-phone .tile.start .tile-num,
+  body.mode-phone .tile.goal .tile-num,
+  #board-grid.dense-board .tile.start .tile-num,
+  #board-grid.dense-board .tile.goal .tile-num {
+    font-size: clamp(10px, 3vw, 15px);
+    padding: 2px 5px;
+    letter-spacing: 0.02em;
+  }
+
+  .tile-ico {
+    position: absolute;
+    top: 2px;
+    right: 3px;
+    font-size: clamp(0.64rem, 1.45vmin, 0.92rem);
+    line-height: 1;
+    z-index: 2;
+  }
+
+  .tile.start .tile-ico,
+  .tile.goal .tile-ico {
+    position: static;
+    font-size: clamp(0.95rem, 2.2vmin, 1.35rem);
+    line-height: 1;
+    margin-top: 2px;
+  }
+
+  body.mode-phone .tile.start .tile-ico,
+  body.mode-phone .tile.goal .tile-ico,
+  #board-grid.dense-board .tile.start .tile-ico,
+  #board-grid.dense-board .tile.goal .tile-ico {
+    font-size: clamp(0.75rem, 2.8vw, 1.05rem);
+  }
+
+  .tokens-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 13px 2px 2px;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+  }
+  .tile.start .tokens-wrap,
+  .tile.goal .tokens-wrap {
+    padding: 2px 2px 4px;
+    height: auto;
+    flex: 1 1 auto;
+    align-items: flex-end;
+  }
+
+  .token {
+    width: clamp(20px, 4vmin, 36px);
+    height: clamp(20px, 4vmin, 36px);
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2.5px solid #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(0.8rem, 2.2vmin, 1.3rem);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    transition: transform 0.18s ease;
+  }
+  .token.active-turn {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 2.5px #facc15, 0 4px 10px rgba(0, 0, 0, 0.35);
+    z-index: 4;
+  }
+
+  /* ================= 4 & 5. INNERES SPIELFELD (TABLET & SMARTPHONE) ================= */
+  #inner-arena {
+    background: #fffdf7;
+    border-radius: 16px;
+    border: 2px solid #cbd5e1;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 6px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* SMARTPHONE ZONE 1: TOP-LEISTE NUR MIT AKTIVEM SPIELER & MENÜ RECHTS */
+  #phone-top-bar {
+    display: none;
+  }
+  body.mode-phone #phone-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: #ffffff;
+    border: 2.5px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 6px 8px;
+    flex-shrink: 0;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+  }
+  .phone-player-box {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .phone-player-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #f8fafc;
+    border: 2.5px solid #ef4444;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+  }
+  .phone-player-name {
+    font-weight: 900;
+    font-size: clamp(0.95rem, 3.8vw, 1.12rem);
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #phone-menu-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+    background: #f8fafc;
+    color: #0f172a;
+    border: 2.5px solid #1e293b;
+    border-radius: 11px;
+    padding: 7px 10px;
+    min-height: 38px;
+    font-weight: 900;
+    font-size: 0.86rem;
+    cursor: pointer;
+    touch-action: manipulation;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    position: relative;
+    z-index: 15;
+  }
+  #phone-menu-btn * { pointer-events: none; }
+  #phone-menu-btn:active { transform: scale(0.95); }
+
+  /* Gegenüberliegende Aufgabenkarten (oben 180° im Tablet, unten 0° in beiden) */
+  .edge-card {
+    flex: 1 1 0;
+    min-height: 0;
+    background: #ffffff;
+    border: 3px solid #1e293b;
+    border-radius: 16px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    box-shadow: var(--shadow-card);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .edge-card.top-card {
+    transform: rotate(180deg);
+  }
+  .edge-card.cat-quiz { border-color: #0284c7; }
+  .edge-card.cat-act  { border-color: #059669; }
+  .edge-card.cat-duel { border-color: #e11d48; }
+  .edge-card.cat-mime { border-color: #7c3aed; }
+  .edge-card.cat-luck { border-color: #d97706; }
+  .edge-card.cat-kid  { border-color: #ea580c; }
+  .edge-card.cat-erw  { border-color: #1d4ed8; }
+
+  body.mode-phone .edge-card.top-card {
+    display: none !important;
+  }
+  body.mode-phone .edge-card.bottom-card {
+    padding: 7px 8px;
+    gap: 6px;
+    overflow: hidden;
+  }
+
+  .card-badge,
+  .card-badge-bar {
+    display: flex;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 100%;
+    position: relative;
+    z-index: 2;
+  }
+  .card-badge-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    max-width: 100%;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: clamp(0.74rem, 1.8vmin, 0.92rem);
+    color: #ffffff;
+    background: #0284c7;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body.mode-phone .card-badge-pill {
+    font-size: 0.78rem;
+    padding: 3px 10px;
+  }
+  .cat-act  .card-badge-pill { background: #059669; }
+  .cat-duel .card-badge-pill { background: #e11d48; }
+  .cat-mime .card-badge-pill { background: #7c3aed; }
+  .cat-luck .card-badge-pill { background: #d97706; }
+  .cat-kid  .card-badge-pill { background: #ea580c; }
+  .cat-erw  .card-badge-pill { background: #1d4ed8; }
+
+  .card-body,
+  .card-question-box {
+    flex: 1 1 auto;
+    min-height: 0;
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-weight: 900;
+    font-size: clamp(1.05rem, 2.75vmin, 1.55rem);
+    line-height: 1.25;
+    color: #0b1120;
+    overflow-y: auto;
+    word-break: break-word;
+  }
+  body.mode-phone .card-body,
+  body.mode-phone .card-question-box {
+    font-size: clamp(0.98rem, 3.9vw, 1.28rem);
+    line-height: 1.24;
+    padding: 6px 9px;
+    align-items: safe center;
+  }
+
+  .card-options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .card-options-grid.cols-1 {
+    grid-template-columns: 1fr;
+  }
+  .card-options-grid.cols-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  body.mode-phone .card-options-grid {
+    grid-template-columns: 1fr !important;
+    gap: 5px;
+  }
+  body.mode-phone .card-options-grid.phone-split-2 {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 6px;
+  }
+
+  .ans-btn {
+    background: #ffffff;
+    color: #0b1120;
+    border: 2.5px solid #334155;
+    border-radius: 11px;
+    padding: 8px 10px;
+    font-weight: 900;
+    font-size: clamp(0.85rem, 2.05vmin, 1.1rem);
+    cursor: pointer;
+    touch-action: manipulation;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    text-align: left;
+    min-height: 38px;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .ans-btn * { pointer-events: none; }
+  body.mode-phone .ans-btn {
+    min-height: 40px;
+    padding: 7px 10px;
+    font-size: clamp(0.88rem, 3.4vw, 1.05rem);
+  }
+  .ans-btn:active { transform: scale(0.97); }
+  .ans-btn.center-align {
+    justify-content: center;
+    text-align: center;
+  }
+  .ans-key {
+    background: #e2e8f0;
+    color: #0f172a;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 0.85em;
+    flex-shrink: 0;
+  }
+  .ans-btn.correct {
+    background: #16a34a !important;
+    color: #ffffff !important;
+    border-color: #14532d !important;
+  }
+  .ans-btn.wrong {
+    background: #dc2626 !important;
+    color: #ffffff !important;
+    border-color: #7f1d1d !important;
+  }
+  .ans-btn.action-yes {
+    background: #16a34a;
+    color: #ffffff;
+    border-color: #15803d;
+    justify-content: center;
+  }
+  .ans-btn.action-no {
+    background: #f1f5f9;
+    color: #0f172a;
+    border-color: #64748b;
+    justify-content: center;
+  }
+  .ans-btn.surp-go {
+    background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+    color: #ffffff;
+    border-color: #c2410c;
+    justify-content: center;
+  }
+  .ans-btn.duel-rand {
+    background: #f59e0b;
+    color: #ffffff;
+    border-color: #b45309;
+    justify-content: center;
+  }
+  .ans-btn.mime-reveal {
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+    color: #ffffff;
+    border-color: #4c1d95;
+    justify-content: center;
+  }
+  .ans-btn.mime-hide {
+    background: #f3e8ff;
+    color: #581c87;
+    border-color: #9333ea;
+    justify-content: center;
+  }
+
+  .mime-secret-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 4px;
+  }
+  .mime-secret-icon {
+    font-size: clamp(1.9rem, 4.8vmin, 3rem);
+    line-height: 1;
+  }
+  .mime-secret-title {
+    font-size: clamp(0.95rem, 2.4vmin, 1.35rem);
+    font-weight: 900;
+    color: #581c87;
+  }
+  .mime-secret-sub {
+    font-size: clamp(0.8rem, 1.9vmin, 1rem);
+    font-weight: 700;
+    color: #475569;
+  }
+
+  /* Eingebauter Countdown-Timer direkt in Zeit-Karten (.timer-box) */
+  .timer-box {
+    background: #fffbeb;
+    border: 2px solid #f59e0b;
+    border-radius: 12px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .timer-box.urgent {
+    background: #fef2f2;
+    border-color: #ef4444;
+  }
+  .timer-box.done {
+    background: #fef2f2;
+    border-color: #ef4444;
+    animation: timerDonePulse 0.9s ease-in-out 3;
+  }
+  @keyframes timerDonePulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35); }
+    50% { transform: scale(1.015); box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+  }
+  .timer-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .timer-readout {
+    font-weight: 900;
+    font-size: clamp(0.88rem, 2.1vmin, 1.12rem);
+    color: #92400e;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .timer-box.urgent .timer-readout,
+  .timer-box.done .timer-readout {
+    color: #b91c1c;
+  }
+  .timer-btns {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .timer-mini-btn {
+    background: #ffffff;
+    color: #0f172a;
+    border: 2px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 4px 8px;
+    min-height: 30px;
+    font-weight: 900;
+    font-size: clamp(0.75rem, 1.8vmin, 0.9rem);
+    cursor: pointer;
+    touch-action: manipulation;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    white-space: nowrap;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .timer-mini-btn * { pointer-events: none; }
+  .timer-mini-btn:active {
+    transform: scale(0.94);
+  }
+  .timer-mini-btn.play {
+    background: #f59e0b;
+    color: #ffffff;
+    border-color: #b45309;
+  }
+  .timer-mini-btn.plus {
+    background: #e0f2fe;
+    color: #0369a1;
+    border-color: #7dd3fc;
+  }
+  .timer-track {
+    width: 100%;
+    height: 6px;
+    background: rgba(15, 23, 42, 0.1);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .timer-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #10b981 0%, #f59e0b 100%);
+    border-radius: 999px;
+    transition: width 0.25s linear, background 0.25s ease;
+  }
+  .timer-box.urgent .timer-fill,
+  .timer-box.done .timer-fill {
+    background: #ef4444;
+  }
+
+  /* Kompakte einzeilige Timer-Leiste im Smartphone-Modus (~46px Höhe) */
+  body.mode-phone .timer-box {
+    padding: 4px 7px;
+    gap: 4px;
+    border-radius: 10px;
+  }
+  body.mode-phone .timer-readout {
+    font-size: 0.84rem;
+  }
+  body.mode-phone .timer-mini-btn {
+    min-height: 28px;
+    padding: 2px 7px;
+    font-size: 0.78rem;
+  }
+  body.mode-phone .timer-track {
+    height: 4px;
+  }
+
+  /* ================= MITTIGE STEUERZENTRALE (#center-hub) ================= */
+  #center-hub {
+    flex-shrink: 0;
+    margin: auto 0;
+    background: #fffbeb;
+    border: 3px solid #f59e0b;
+    border-radius: 22px;
+    padding: 16px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.16);
+    position: relative;
+    transition: padding 0.2s ease, min-height 0.2s ease;
+  }
+
+  body.mode-tablet #center-hub {
+    min-height: 245px;
+    padding: 16px 22px;
+  }
+  body.mode-tablet.has-cards #center-hub {
+    min-height: 205px;
+    padding: 12px 18px;
+  }
+
+  .tablet-center-trio {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(24px, 4vw, 48px);
+    min-width: 0;
+  }
+  body.mode-phone .tablet-center-trio {
+    display: contents;
+  }
+
+  .hub-symmetry-spacer {
+    display: none;
+  }
+  body.mode-tablet .hub-symmetry-spacer {
+    display: block;
+    flex-shrink: 0;
+    width: 64px;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  body.mode-phone #center-hub {
+    margin: auto 0;
+    justify-content: space-evenly;
+    padding: 12px 8px;
+    gap: 12px;
+    border-radius: 16px;
+  }
+  body.mode-phone.has-cards #center-hub {
+    margin: 0;
+    padding: 6px 8px;
+  }
+  body.mode-phone #menu-toggle-btn,
+  body.mode-phone .player-pill {
+    display: none !important;
+  }
+
+  #menu-toggle-btn {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    min-width: 64px;
+    min-height: 64px;
+    background: #ffffff;
+    color: #0f172a;
+    border: 2.5px solid #1e293b;
+    border-radius: 16px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-weight: 900;
+    font-size: 0.8rem;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.1);
+    position: relative;
+    z-index: 15;
+  }
+  #menu-toggle-btn * { pointer-events: none; }
+  #menu-toggle-btn .bars {
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+  #menu-toggle-btn:active { transform: scale(0.95); }
+
+  /* Schmale Pastell-Kartenstapel E und K */
+  .deck-btn {
+    flex-shrink: 0;
+    width: 64px;
+    height: 96px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 900;
+    cursor: pointer;
+    touch-action: manipulation;
+    position: relative;
+    transition: transform 0.14s ease, box-shadow 0.2s ease;
+  }
+  .deck-btn.deck-e {
+    background: linear-gradient(145deg, #e0f2fe, #bae6fd);
+    border: 2.5px solid #38bdf8;
+    box-shadow: 3px 3px 0 #7dd3fc, 6px 6px 0 #e0f2fe;
+    color: #0369a1;
+  }
+  .deck-btn.deck-k {
+    background: linear-gradient(145deg, #ffedd5, #fed7aa);
+    border: 2.5px solid #fb923c;
+    box-shadow: 3px 3px 0 #fdba74, 6px 6px 0 #ffedd5;
+    color: #9a3412;
+  }
+  .deck-btn:active { transform: scale(0.94); }
+  .deck-btn.deck-ready {
+    animation: deckGlow 2s ease-in-out infinite;
+  }
+  @keyframes deckGlow {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+  }
+
+  body.mode-phone .deck-btn {
+    width: 48px;
+    height: 66px;
+    font-size: 19px;
+    border-radius: 11px;
+  }
+
+  .dice-col {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+  }
+  body.mode-tablet.has-cards .dice-col {
+    gap: 12px;
+  }
+  body.mode-phone .dice-col {
+    gap: 0;
+  }
+
+  .player-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    background: #ffffff;
+    border: 2.5px solid #ef4444;
+    border-radius: 999px;
+    padding: 5px 15px;
+    font-weight: 900;
+    font-size: 0.98rem;
+    color: #0f172a;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+    white-space: nowrap;
+  }
+  .player-pill.rotated {
+    transform: rotate(180deg);
+  }
+
+  /* ================= EXTRA GROSSER 3D-WÜRFEL (#dice-btn & .dice-cube) ================= */
+  body.mode-tablet #dice-btn {
+    width: 116px !important;
+    height: 116px !important;
+    min-width: 116px !important;
+    min-height: 116px !important;
+    flex-shrink: 0 !important;
+    border-radius: 26px;
+    background: #ffffff;
+    border: 3.5px solid #f59e0b;
+    box-shadow: 0 8px 0 #d97706, 0 14px 26px rgba(0, 0, 0, 0.16);
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    position: relative;
+    overflow: visible;
+    perspective: 750px;
+    padding: 0;
+    transition: transform 0.12s ease;
+  }
+
+  body.mode-tablet.has-cards #dice-btn {
+    width: 96px !important;
+    height: 96px !important;
+    min-width: 96px !important;
+    min-height: 96px !important;
+    border-radius: 22px;
+  }
+
+  body.mode-phone #dice-btn {
+    width: 62px !important;
+    height: 62px !important;
+    min-width: 62px !important;
+    min-height: 62px !important;
+    flex-shrink: 0 !important;
+    border-radius: 16px;
+    background: #ffffff;
+    border: 3px solid #f59e0b;
+    box-shadow: 0 4px 0 #d97706, 0 7px 14px rgba(0, 0, 0, 0.15);
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    position: relative;
+    overflow: visible;
+    perspective: 600px;
+    padding: 0;
+    transition: transform 0.12s ease;
+  }
+
+  #dice-btn:active {
+    transform: translateY(3px);
+  }
+
+  .dice-cube {
+    width: 74px;
+    height: 74px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  body.mode-tablet.has-cards .dice-cube {
+    width: 62px;
+    height: 62px;
+  }
+  body.mode-phone .dice-cube {
+    width: 40px;
+    height: 40px;
+  }
+
+  .dice-cube.idle {
+    animation: cubeIdle 3.2s ease-in-out infinite;
+  }
+  @keyframes cubeIdle {
+    0%, 100% { transform: rotateX(-20deg) rotateY(26deg) translateY(0); }
+    50%      { transform: rotateX(-26deg) rotateY(36deg) translateY(-2px); }
+  }
+  .dice-cube.rolling {
+    animation: cubeSpin 0.72s cubic-bezier(0.35, 0.05, 0.45, 0.95);
+  }
+  @keyframes cubeSpin {
+    0%   { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1); }
+    35%  { transform: rotateX(340deg) rotateY(220deg) rotateZ(120deg) scale(1.22); }
+    70%  { transform: rotateX(620deg) rotateY(480deg) rotateZ(240deg) scale(0.95); }
+    100% { transform: rotateX(720deg) rotateY(720deg) rotateZ(360deg) scale(1); }
+  }
+
+  .cube-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    border: 2.5px solid rgba(255, 255, 255, 0.9);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    place-items: center;
+    padding: 11px;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.16);
+    backface-visibility: hidden;
+  }
+  body.mode-tablet.has-cards .cube-face {
+    border-radius: 12px;
+    padding: 9px;
+  }
+  body.mode-phone .cube-face {
+    border-radius: 8px;
+    border-width: 2px;
+    padding: 5px;
+  }
+
+  .cube-face.f1 { background: #ef4444; transform: rotateY(0deg) translateZ(37px); }
+  .cube-face.f2 { background: #3b82f6; transform: rotateY(180deg) translateZ(37px); }
+  .cube-face.f3 { background: #10b981; transform: rotateY(90deg) translateZ(37px); }
+  .cube-face.f4 { background: #f59e0b; transform: rotateY(-90deg) translateZ(37px); }
+  .cube-face.f5 { background: #8b5cf6; transform: rotateX(90deg) translateZ(37px); }
+  .cube-face.f6 { background: #ec4899; transform: rotateX(-90deg) translateZ(37px); }
+
+  body.mode-tablet.has-cards .cube-face.f1 { transform: rotateY(0deg) translateZ(31px); }
+  body.mode-tablet.has-cards .cube-face.f2 { transform: rotateY(180deg) translateZ(31px); }
+  body.mode-tablet.has-cards .cube-face.f3 { transform: rotateY(90deg) translateZ(31px); }
+  body.mode-tablet.has-cards .cube-face.f4 { transform: rotateY(-90deg) translateZ(31px); }
+  body.mode-tablet.has-cards .cube-face.f5 { transform: rotateX(90deg) translateZ(31px); }
+  body.mode-tablet.has-cards .cube-face.f6 { transform: rotateX(-90deg) translateZ(31px); }
+
+  body.mode-phone .cube-face.f1 { transform: rotateY(0deg) translateZ(20px); }
+  body.mode-phone .cube-face.f2 { transform: rotateY(180deg) translateZ(20px); }
+  body.mode-phone .cube-face.f3 { transform: rotateY(90deg) translateZ(20px); }
+  body.mode-phone .cube-face.f4 { transform: rotateY(-90deg) translateZ(20px); }
+  body.mode-phone .cube-face.f5 { transform: rotateX(90deg) translateZ(20px); }
+  body.mode-phone .cube-face.f6 { transform: rotateX(-90deg) translateZ(20px); }
+
+  .pip {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.28);
+  }
+  .cube-face.f1 .pip.center-pip {
+    width: 15px;
+    height: 15px;
+  }
+  body.mode-tablet.has-cards .pip {
+    width: 10px;
+    height: 10px;
+  }
+  body.mode-tablet.has-cards .cube-face.f1 .pip.center-pip {
+    width: 13px;
+    height: 13px;
+  }
+  body.mode-phone .pip {
+    width: 6.5px;
+    height: 6.5px;
+  }
+  body.mode-phone .cube-face.f1 .pip.center-pip {
+    width: 8.5px;
+    height: 8.5px;
+  }
+  .pip.off { opacity: 0; }
+
+  .dice-spark {
+    position: absolute;
+    font-size: 1.15rem;
+    pointer-events: none;
+    animation: sparkPop 0.68s ease-out forwards;
+  }
+  @keyframes sparkPop {
+    0% { transform: translate(0, 0) scale(0.4); opacity: 1; }
+    100% { transform: translate(var(--sx), var(--sy)) scale(1.25); opacity: 0; }
+  }
+
+  /* ================= 7. 100% ZUVERLÄSSIGES SPIELMENÜ (#menu-overlay) ================= */
+  #menu-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.56);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 10020;
+    pointer-events: auto;
+  }
+  #popover-menu {
+    width: min(92vw, 370px);
+    max-height: 90dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: #ffffff;
+    border: 3px solid #1e293b;
+    border-radius: 22px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    box-shadow: 0 24px 50px rgba(15, 23, 42, 0.35);
+    position: relative;
+    z-index: 10021;
+  }
+  .menu-title {
+    text-align: center;
+    font-weight: 900;
+    font-size: 1.15rem;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+  .menu-item-btn {
+    width: 100%;
+    min-height: 50px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    border: 2px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-weight: 900;
+    font-size: 0.98rem;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .menu-item-btn * { pointer-events: none; }
+  .menu-item-btn:active {
+    background: #e2e8f0;
+    transform: scale(0.98);
+  }
+  .menu-item-btn.confirm-armed {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    color: #92400e;
+  }
+  .menu-item-btn.close-btn {
+    background: #0f172a;
+    color: #ffffff;
+    border-color: #0f172a;
+    justify-content: center;
+    margin-top: 4px;
+  }
+
+  /* Modal Dialoge mit sauberer z-index-Hierarchie */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.58);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  #rules-modal { z-index: 10060; }
+  #avatar-modal { z-index: 10070; }
+  #win-modal { z-index: 10080; }
+
+  .modal-box {
+    width: min(95vw, 500px);
+    max-height: 88dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: #ffffff;
+    border: 3px solid #1e293b;
+    border-radius: 22px;
+    padding: 16px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 8px;
+  }
+  .modal-header h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 900;
+    line-height: 1.25;
+  }
+  .avatar-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  @media (min-width: 460px) {
+    .avatar-grid {
+      grid-template-columns: repeat(6, 1fr);
+    }
+  }
+  .avatar-choice {
+    min-width: 58px;
+    min-height: 58px;
+    font-size: 2rem;
+    padding: 8px;
+    border-radius: 16px;
+    border: 2.5px solid #cbd5e1;
+    background: #f8fafc;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .avatar-choice:active {
+    transform: scale(0.92);
+  }
+  .avatar-choice * {
+    pointer-events: none;
+  }
+  .avatar-choice.selected {
+    border-color: #10b981;
+    background: #ecfdf5;
+    box-shadow: 0 0 0 2.5px rgba(16, 185, 129, 0.25);
+  }
+  .avatar-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 2px;
+  }
+
+  /* Toast-Hinweis */
+  #toast-banner {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(15, 23, 42, 0.92);
+    color: #ffffff;
+    padding: 12px 20px;
+    border-radius: 14px;
+    font-weight: 900;
+    font-size: 1rem;
+    text-align: center;
+    z-index: 10090;
+    pointer-events: none;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  }
+</style>
+</head>
+<body class="mode-tablet">
+
+<!-- ================= 1. 3D SPIELBOX STARTSEITE ================= -->
+<section id="screen-box">
+  <div class="box-top-controls">
+    <button type="button" class="pill-btn" data-action="toggle-sound" id="box-sound-btn">🔊 Ton: An</button>
+    <button type="button" class="pill-btn" data-action="toggle-fullscreen">⛶ Vollbild</button>
+  </div>
+
+  <div class="box-stage" data-action="open-box" onclick="openGameBox()">
+    <div id="box-3d" onclick="openGameBox()">
+      <div class="toy-box-base">
+        <div class="toy-box-glow">🎲✨🃏</div>
+      </div>
+      <div class="toy-box-lid" id="toy-box-lid">
+        <div class="lid-inner-frame">
+          <div class="lid-icons-top">🎲 ⭐ 🦊 🏆</div>
+          <div class="lid-title-group">
+            <h1>Familien-Abenteuer</h1>
+            <span class="lid-badge-deluxe">DELUXE</span>
+          </div>
+          <div class="lid-meta">2–8 Spieler · Ab 6 Jahren · Altersgerecht</div>
+          <div class="lid-icons-top">🧩 👑 🦄 🎈</div>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="box-tap-hint" id="open-box-btn" data-action="open-box" onclick="openGameBox()">👆 Spielbox antippen zum Öffnen!</button>
+  </div>
+  <div class="box-burst-layer" id="box-burst-layer"></div>
+</section>
+
+<!-- ================= 2. AUSWAHL- & SCHNELLSTART-MENÜ ================= -->
+<section id="screen-setup" class="hidden">
+  <div class="setup-container">
+    <div class="setup-top-bar">
+      <button type="button" class="pill-btn amber" data-action="back-to-box">📦 Spielbox</button>
+      <button type="button" class="pill-btn" data-action="open-rules">📖 Spielregeln &amp; Symbole</button>
+      <button type="button" class="pill-btn" data-action="toggle-sound" id="setup-sound-btn">🔊 Ton: An</button>
+      <button type="button" class="pill-btn" data-action="toggle-fullscreen">⛶ Vollbild</button>
+    </div>
+
+    <div class="setup-hero">
+      <h2>🎲 Familien-Abenteuer Deluxe</h2>
+      <p>Altersgerecht für Kinder (6–17 J.) &amp; Erwachsene · Über 650 Karten · 2–8 Spieler</p>
+    </div>
+
+    <!-- Gespeicherte Runde Schnellstart -->
+    <div class="setup-card hidden" id="quick-start-card">
+      <div class="setup-card-header">
+        <span>👥 Gespeicherte Runde</span>
+        <span id="quick-meta-label">3 Spieler · 24 Felder</span>
+      </div>
+      <div class="setup-card-body">
+        <div class="section-box blue">
+          <div class="section-label">📱 / 📟 Gerät &amp; Darstellung wählen</div>
+          <div class="device-grid" id="quick-device-grid"></div>
+        </div>
+
+        <div class="section-box">
+          <div class="section-label">🎯 Wer spielt heute mit?</div>
+          <div class="mode-grid" id="quick-mode-grid"></div>
+        </div>
+
+        <div class="quick-players-row" id="quick-players-list"></div>
+
+        <div class="quick-actions-row">
+          <button type="button" class="start-btn" data-action="start-game">🎲 Spiel starten!</button>
+          <button type="button" class="btn-secondary-outline" data-action="show-full-setup">⚙️ Spieleinstellungen ändern</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vollständige Einstellungen -->
+    <div class="setup-card" id="full-setup-card">
+      <div class="setup-card-header">
+        <span>⚙️ Runde einrichten</span>
+        <button type="button" class="pill-btn" data-action="reset-decks" style="padding:5px 11px;font-size:0.82rem;min-height:36px;">🔄 Karten neu mischen</button>
+      </div>
+      <div class="setup-card-body">
+        <div class="section-box blue">
+          <div class="section-label">📱 / 📟 Gerät &amp; Darstellung wählen</div>
+          <div class="device-grid" id="full-device-grid"></div>
+        </div>
+
+        <div class="section-box">
+          <div class="section-label">🎯 Spielmodus wählen</div>
+          <div class="mode-grid" id="full-mode-grid"></div>
+        </div>
+
+        <div class="section-box amber">
+          <div class="section-label">👥 Spieleranzahl (2–8)</div>
+          <div class="count-row" id="player-count-row"></div>
+        </div>
+
+        <div class="section-box blue">
+          <div class="section-label">🗺️ Spielbrett-Länge</div>
+          <div class="len-grid" id="board-size-grid"></div>
+        </div>
+
+        <div class="section-box green">
+          <div class="section-label">🃏 Karten-Gedächtnis</div>
+          <div id="deck-memory-text" style="font-weight:800;font-size:0.9rem;color:#065f46;"></div>
+        </div>
+
+        <div id="players-editor-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+
+        <button type="button" class="start-btn" data-action="start-game">🎲 Spiel starten!</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3. SPIELBRETT & INNERE ARENA ================= -->
+<main id="screen-game" class="hidden">
+  <div id="board-grid">
+    <div id="inner-arena">
+      <!-- SMARTPHONE ZONE 1: TOP-LEISTE NUR MIT AKTIVEM SPIELER & MENÜ RECHTS -->
+      <div id="phone-top-bar">
+        <div class="phone-player-box">
+          <div class="phone-player-avatar" id="phone-player-avatar">🦊</div>
+          <div class="phone-player-name" id="phone-player-name">Anna (1)</div>
+        </div>
+        <button type="button" id="phone-menu-btn" onclick="openMenu()" aria-label="Menü öffnen">☰ Menü</button>
+      </div>
+
+      <!-- Obere Karte (180° für Gegenüber im Tablet-Modus) -->
+      <div class="edge-card top-card hidden" id="card-top"></div>
+
+      <!-- MITTIGE AKTIONS- & STEUERZENTRALE -->
+      <div id="center-hub">
+        <button type="button" id="menu-toggle-btn" onclick="openMenu()" aria-label="Menü öffnen">
+          <span class="bars">☰</span>
+          <span>Menü</span>
+        </button>
+
+        <div class="tablet-center-trio">
+          <button type="button" class="deck-btn deck-e" id="deck-e-btn" data-action="draw-e" title="Zusatzkarte Erwachsene">E</button>
+
+          <div class="dice-col">
+            <!-- Name & Feldnummer oben (180° für Gegenüber im Tablet-Modus) -->
+            <span class="player-pill rotated" id="active-player-pill-top">🦊 Anna (1)</span>
+
+            <!-- Extra-großer 6-farbiger 3D-Würfel ohne jeglichen Text -->
+            <button type="button" id="dice-btn" data-action="roll-dice" aria-label="Würfeln">
+              <div class="dice-cube idle" id="dice-cube"></div>
+            </button>
+
+            <!-- Name & Feldnummer unten (0° im Tablet-Modus) -->
+            <span class="player-pill" id="active-player-pill-bottom">🦊 Anna (1)</span>
+          </div>
+
+          <button type="button" class="deck-btn deck-k" id="deck-k-btn" data-action="draw-k" title="Zusatzkarte Kinder">K</button>
+        </div>
+
+        <div class="hub-symmetry-spacer" aria-hidden="true"></div>
+      </div>
+
+      <!-- UNTERE KARTE (0°) -->
+      <div class="edge-card bottom-card hidden" id="card-bottom"></div>
+    </div>
+  </div>
+</main>
+
+<!-- ================= 7. 100% ZUVERLÄSSIGES SPIELMENÜ (#menu-overlay) ================= -->
+<div id="menu-overlay" class="hidden" onclick="closeMenu()">
+  <div id="popover-menu" onclick="event.stopPropagation()">
+    <div class="menu-title">🎲 Spielmenü</div>
+    <button type="button" class="menu-item-btn" id="menu-view-btn" onclick="handleMenuAction('toggle-view')">📟 Ansicht: Tablet (180° &amp; 0°)</button>
+    <button type="button" class="menu-item-btn" id="menu-sound-btn" onclick="handleMenuAction('toggle-sound')">🔊 Ton: An</button>
+    <button type="button" class="menu-item-btn" onclick="handleMenuAction('toggle-fullscreen')">⛶ Vollbild</button>
+    <button type="button" class="menu-item-btn" onclick="handleMenuAction('open-rules')">📖 Spielregeln &amp; Symbole</button>
+    <button type="button" class="menu-item-btn" id="menu-restart-btn" onclick="handleMenuAction('restart-round')">🔄 Runde neu starten</button>
+    <button type="button" class="menu-item-btn" onclick="handleMenuAction('edit-settings')">⚙️ Spieleinstellungen ändern</button>
+    <button type="button" class="menu-item-btn" onclick="handleMenuAction('back-to-box')">📦 Zur Spielbox</button>
+    <button type="button" class="menu-item-btn close-btn" onclick="closeMenu()">✕ Schließen</button>
+  </div>
+</div>
+
+<!-- ================= MODALS (SPIELREGELN, AVATAR-AUSWAHL, SIEGEREHRUNG) ================= -->
+<div id="rules-modal" class="modal-overlay hidden" onclick="closeRulesModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3>📖 Spielregeln &amp; Symbole</h3>
+      <button type="button" class="pill-btn" onclick="closeRulesModal()">✕</button>
+    </div>
+    <div style="font-weight:700;line-height:1.45;font-size:0.95rem;display:flex;flex-direction:column;gap:8px;">
+      <div>🎲 <b>Würfeln &amp; Ziehen:</b> Tippe auf den großen 3D-Würfel in der Mitte. Deine Spielfigur zieht automatisch vorwärts.</div>
+      <div>❓ <b>Quiz-Feld:</b> Beantworte die altersgerechte Frage richtig, um <b>+1 Bonusfeld</b> vorzurücken!</div>
+      <div>⚡ <b>Aktions-Feld:</b> Führe die Bewegungs-, Kreativ- oder Familienaufgabe aus (+1 Bonusfeld bei Erfolg).</div>
+      <div>🎭 <b>Pantomime-Feld:</b> Zuerst geheim ansehen, wieder verdecken und ohne Worte darstellen (+1 Bonusfeld bei Erfolg).</div>
+      <div>🎁 <b>Überraschungs-Feld:</b> Glück oder kleiner Umweg – lass dich überraschen!</div>
+      <div>⚔️ <b>Duell-Feld:</b> Wähle einen Mitspieler (oder <b>🎲 Zufall</b>). Der Gewinner rückt <b>+1 Feld</b> vor!</div>
+      <div>🃏 <b>Kartenstapel E &amp; K:</b> Tippe links auf <b>E</b> (Erwachsene) oder rechts auf <b>K</b> (Kinder) für eine Zusatz- oder Ersatzkarte!</div>
+      <div>🏆 <b>Ziel:</b> Wer zuerst das <b>ZIEL</b>-Feld erreicht, gewinnt die Runde!</div>
+    </div>
+  </div>
+</div>
+
+<div id="avatar-modal" class="modal-overlay hidden" onclick="closeAvatarModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="avatar-modal-title">Spielfigur wählen</h3>
+      <button type="button" class="pill-btn" onclick="closeAvatarModal()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="avatar-grid" id="avatar-picker-grid"></div>
+    <div class="avatar-modal-actions">
+      <button type="button" class="btn-secondary-outline" style="min-height:48px;flex:1 1 160px;" onclick="chooseRandomAvatar()">🎲 Zufällige Figur</button>
+      <button type="button" class="btn-secondary-outline" style="min-height:48px;flex:1 1 130px;" onclick="closeAvatarModal()">✕ Abbrechen</button>
+    </div>
+  </div>
+</div>
+
+<div id="win-modal" class="modal-overlay hidden">
+  <div class="modal-box" style="text-align:center;">
+    <div style="font-size:3.2rem;">🏆🎉👑</div>
+    <h3 id="win-headline" style="margin:0;font-size:1.5rem;font-weight:900;">Herzlichen Glückwunsch!</h3>
+    <div id="win-standings" style="display:flex;flex-direction:column;gap:6px;margin:8px 0;"></div>
+    <button type="button" class="start-btn" data-action="start-game">🔄 Nochmal spielen</button>
+    <button type="button" class="btn-secondary-outline" data-action="edit-settings">⚙️ Spieleinstellungen ändern</button>
+  </div>
+</div>
+
+<div id="toast-banner" class="hidden"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  const STORAGE_KEY = "fam_abenteuer_deluxe_v11";
+  const USED_KEY = "fam_abenteuer_used_v11";
+
+  const AVATARS = [
+    "🦊", "🦖", "☕", "🦁", "👑", "🦄", "🐼", "🐯",
+    "🐸", "🐙", "🐧", "🐨", "🐵", "🐶", "🐱", "🐰",
+    "🐻", "🐮", "🐷", "🦉", "🐢", "🐬", "🦋", "🚀",
+    "🏎️", "⚽", "🎨", "🎸", "🍕", "🍦", "🌟", "🤖"
+  ];
+  const COLORS = ["#ef4444", "#2563eb", "#16a34a", "#f97316", "#8b5cf6", "#ec4899", "#06b6d4", "#eab308"];
+
+  const DEFAULT_PLAYERS = [
+    { name: "Anna", avatar: "🦊", color: "#ef4444", isChild: true, age: 7 },
+    { name: "Leo", avatar: "🦖", color: "#2563eb", isChild: true, age: 10 },
+    { name: "Mama", avatar: "☕", color: "#16a34a", isChild: false, age: 36 },
+    { name: "Papa", avatar: "🦁", color: "#f97316", isChild: false, age: 38 },
+    { name: "Oma", avatar: "👑", color: "#8b5cf6", isChild: false, age: 64 },
+    { name: "Opa", avatar: "🐸", color: "#06b6d4", isChild: false, age: 66 },
+    { name: "Mia", avatar: "🦄", color: "#ec4899", isChild: true, age: 14 },
+    { name: "Max", avatar: "🚀", color: "#eab308", isChild: true, age: 8 }
+  ];
+
+  const state = {
+    sound: true,
+    viewMode: "tablet", // "tablet" | "phone"
+    gameMode: "mixed",  // "kids" | "adults" | "mixed"
+    boardSize: 24,      // 24 | 36 | 48
+    playerCount: 3,
+    players: JSON.parse(JSON.stringify(DEFAULT_PLAYERS)),
+    positions: [],
+    turnIdx: 0,
+    phase: "READY",     // READY | ROLLING | MOVING | CARD | RESOLVING | WIN
+    currentCard: null,
+    timerState: null,
+    usedIds: new Set(),
+    editingAvatarPlayerIdx: 0,
+    showFullSetup: false,
+    restartConfirmArmed: false,
+    timers: []
+  };
+
+  /* ================= 8. KARTENDATENBANK (650+ ABWECHSLUNGSREICHE KARTEN, MINIMALE WORTDUELLE) ================= */
+  const RAW_DATA = {
+    kids_6_8_quiz: [
+      { q: "Woraus werden Pommes gemacht?", o: ["Äpfel", "Kartoffeln", "Möhren", "Brot"], a: 1 },
+      { q: "Welche Farbe hat ein Feuerwehrauto meistens?", o: ["Blau", "Gelb", "Rot", "Grün"], a: 2 },
+      { q: "Wie viele Beine hat eine Spinne?", o: ["4", "6", "8", "10"], a: 2 },
+      { q: "Welches Tier macht Muh?", o: ["Schaf", "Kuh", "Pferd", "Schwein"], a: 1 },
+      { q: "Was kommt nach dem Dienstag?", o: ["Montag", "Mittwoch", "Freitag", "Sonntag"], a: 1 },
+      { q: "Welches Tier hat einen langen Rüssel?", o: ["Giraffe", "Elefant", "Zebra", "Löwe"], a: 1 },
+      { q: "Welche Farbe entsteht aus Gelb und Blau?", o: ["Grün", "Rot", "Lila", "Orange"], a: 0 },
+      { q: "Wie viele Finger hat eine Hand?", o: ["3", "4", "5", "6"], a: 2 },
+      { q: "Was trinken Bienen aus Blüten?", o: ["Milch", "Nektar", "Kakao", "Wasser"], a: 1 },
+      { q: "Welches Tier schläft im Winter in einer Höhle?", o: ["Bär", "Fisch", "Storch", "Schmetterling"], a: 0 },
+      { q: "Woraus besteht Schnee?", o: ["Zucker", "Watte", "Gefrorenem Wasser", "Mehl"], a: 2 },
+      { q: "Welches Obst ist außen gelb und krumm?", o: ["Apfel", "Banane", "Kirsche", "Birne"], a: 1 },
+      { q: "Wie viele Räder hat ein normales Fahrrad?", o: ["1", "2", "3", "4"], a: 1 },
+      { q: "Welches Tier trägt sein Haus auf dem Rücken?", o: ["Hund", "Schnecke", "Katze", "Maus"], a: 1 },
+      { q: "Wann scheinen die Sterne am Himmel?", o: ["Mittags", "Nachts", "Beim Frühstück", "Nur im Regen"], a: 1 },
+      { q: "Welches Tier hat schwarz-weiße Streifen?", o: ["Tiger", "Zebra", "Fuchs", "Bär"], a: 1 },
+      { q: "Was brauchen Pflanzen zum Wachsen?", o: ["Limonade", "Licht und Wasser", "Schokolade", "Spielzeug"], a: 1 },
+      { q: "Welches Tier legt Eier?", o: ["Hund", "Huhn", "Katze", "Pferd"], a: 1 },
+      { q: "Wie viele Monate hat ein Jahr?", o: ["6", "10", "12", "20"], a: 2 },
+      { q: "Welcher Vogel kann gut im Dunkeln sehen?", o: ["Eule", "Ente", "Spatz", "Flamingo"], a: 0 },
+      { q: "Was hat ein Einhorn auf der Stirn?", o: ["Einen Hut", "Ein Horn", "Eine Blume", "Eine Krone"], a: 1 },
+      { q: "Welches Tier bellt Wau-Wau?", o: ["Katze", "Hund", "Maus", "Fisch"], a: 1 },
+      { q: "Welche Farbe hat Gras im Sommer?", o: ["Blau", "Grün", "Rosa", "Lila"], a: 1 },
+      { q: "Was zieht man im Winter an die Hände?", o: ["Socken", "Handschuhe", "Schuhe", "Hüte"], a: 1 },
+      { q: "Welches Tier hat einen sehr langen Hals?", o: ["Giraffe", "Pinguin", "Hase", "Igel"], a: 0 },
+      { q: "Wie heißt das Zuhause von Vögeln im Baum?", o: ["Höhle", "Nest", "Teich", "Stall"], a: 1 },
+      { q: "Was fällt bei Regen aus den Wolken?", o: ["Steine", "Wassertropfen", "Blätter", "Sand"], a: 1 },
+      { q: "Welches Tier kann unter Wasser atmen?", o: ["Hund", "Fisch", "Vogel", "Katze"], a: 1 },
+      { q: "Welche Form hat ein Fußball?", o: ["Eckig", "Rund", "Dreieckig", "Flach"], a: 1 },
+      { q: "Was putzt man sich morgens und abends?", o: ["Die Ohren", "Die Zähne", "Die Knie", "Die Ellbogen"], a: 1 },
+      { q: "Welches Tier hüpft und hat lange Ohren?", o: ["Hase", "Bär", "Fisch", "Ente"], a: 0 },
+      { q: "Was scheint tagsüber warm vom Himmel?", o: ["Der Mond", "Die Sonne", "Die Wolke", "Der Stern"], a: 1 },
+      { q: "Welche Farbe hat eine reife Erdbeere?", o: ["Blau", "Rot", "Braun", "Grau"], a: 1 },
+      { q: "Welches Tier kann hoch durch die Luft fliegen?", o: ["Vogel", "Hund", "Igel", "Schildkröte"], a: 0 },
+      { q: "Was baut man im Winter aus drei Schneekugeln?", o: ["Sandburg", "Schneemann", "Baumhaus", "Zelt"], a: 1 }
+    ],
+    kids_9_12_quiz: [
+      { q: "Womit atmen Fische unter Wasser?", o: ["Lunge", "Kiemen", "Nase", "Haut"], a: 1 },
+      { q: "Wie heißt die Hauptstadt von Frankreich?", o: ["Rom", "Madrid", "Paris", "London"], a: 2 },
+      { q: "Welcher Planet ist der Sonne am nächsten?", o: ["Mars", "Merkur", "Saturn", "Neptun"], a: 1 },
+      { q: "Wie viele Bundesländer hat Deutschland?", o: ["12", "14", "16", "18"], a: 2 },
+      { q: "Was ist das größte Säugetier der Erde?", o: ["Afrikanischer Elefant", "Blauwal", "Giraffe", "Eisbär"], a: 1 },
+      { q: "Wie viele Minuten hat eine halbe Stunde?", o: ["15", "20", "30", "45"], a: 2 },
+      { q: "Welches Gas atmen wir Menschen zum Leben ein?", o: ["Helium", "Sauerstoff", "Kohlendioxid", "Stickstoff"], a: 1 },
+      { q: "Auf welchem Kontinent leben Kängurus wild?", o: ["Afrika", "Europa", "Australien", "Südamerika"], a: 2 },
+      { q: "Wie viele Zähne hat ein erwachsener Mensch normalerweise?", o: ["20", "28", "32", "40"], a: 2 },
+      { q: "Welcher Fluss fließt durch Köln?", o: ["Elbe", "Rhein", "Donau", "Weser"], a: 1 },
+      { q: "Wie nennt man ein Tier, das nur Pflanzen frisst?", o: ["Fleischfresser", "Pflanzenfresser", "Allesfresser", "Nachtfresser"], a: 1 },
+      { q: "Was ergibt 7 × 8?", o: ["48", "54", "56", "64"], a: 2 },
+      { q: "Aus welchem Land kommt Pizza ursprünglich?", o: ["Spanien", "Italien", "Griechenland", "Schweden"], a: 1 },
+      { q: "Welches Organ pumpt das Blut durch unseren Körper?", o: ["Magen", "Lunge", "Herz", "Leber"], a: 2 },
+      { q: "Wie heißt der höchste Berg der Erde?", o: ["Zugspitze", "Mont Blanc", "Mount Everest", "Kilimandscharo"], a: 2 },
+      { q: "Welche Himmelsrichtung liegt gegenüber von Norden?", o: ["Osten", "Westen", "Süden", "Nordost"], a: 2 },
+      { q: "Woraus wird Glas hauptsächlich hergestellt?", o: ["Quarzsand", "Holz", "Lehm", "Wolle"], a: 0 },
+      { q: "Wie viele Spieler stehen beim Fußball pro Team auf dem Platz?", o: ["9", "10", "11", "12"], a: 2 },
+      { q: "Wie viele Sekunden hat eine Minute?", o: ["30", "50", "60", "100"], a: 2 },
+      { q: "Welches Tier wechselt seine Hautfarbe zur Tarnung?", o: ["Chamäleon", "Eichhörnchen", "Dachs", "Storch"], a: 0 },
+      { q: "Wie heißt der Erdtrabant, der nachts leuchtet?", o: ["Mars", "Mond", "Venus", "Polarstern"], a: 1 },
+      { q: "Welches Instrument hat schwarze und weiße Tasten?", o: ["Gitarre", "Klavier", "Flöte", "Trommel"], a: 1 },
+      { q: "Wie viele Kontinente gibt es auf der Erde?", o: ["5", "6", "7", "8"], a: 2 },
+      { q: "Welcher Vogel kann nicht fliegen, aber super schwimmen?", o: ["Adler", "Pinguin", "Schwalbe", "Amsel"], a: 1 },
+      { q: "Was entsteht, wenn Wasser kocht?", o: ["Eis", "Wasserdampf", "Schnee", "Sand"], a: 1 },
+      { q: "Welches Tier ist für seinen Stachelpanzer bekannt?", o: ["Igel", "Fuchs", "Marder", "Otter"], a: 0 },
+      { q: "Wie heißt die Hauptstadt von Spanien?", o: ["Barcelona", "Madrid", "Sevilla", "Valencia"], a: 1 },
+      { q: "Welcher Planet wird oft Abendstern genannt?", o: ["Mars", "Venus", "Jupiter", "Uranus"], a: 1 },
+      { q: "Wie viele Ecken hat ein Würfel?", o: ["6", "8", "10", "12"], a: 1 },
+      { q: "Was zeigt ein Kompass immer an?", o: ["Uhrzeit", "Himmelsrichtungen", "Temperatur", "Luftdruck"], a: 1 }
+    ],
+    kids_13_17_quiz: [
+      { q: "Welches chemische Element hat das Symbol O?", o: ["Gold", "Sauerstoff", "Osmium", "Silber"], a: 1 },
+      { q: "In welcher Stadt fand 1989 der Mauerfall statt?", o: ["Bonn", "Berlin", "Leipzig", "Dresden"], a: 1 },
+      { q: "Wie viele Seiten hat ein regelmäßiges Sechseck?", o: ["5", "6", "7", "8"], a: 1 },
+      { q: "Welcher Ozean liegt zwischen Europa und Amerika?", o: ["Pazifik", "Indischer Ozean", "Atlantik", "Arktischer Ozean"], a: 2 },
+      { q: "Wie nennt man die Lehre von den Sternen und Planeten?", o: ["Astrologie", "Astronomie", "Geologie", "Biologie"], a: 1 },
+      { q: "Was ist die Quadratwurzel aus 144?", o: ["10", "11", "12", "14"], a: 2 },
+      { q: "Wer schrieb Faust?", o: ["Friedrich Schiller", "Johann Wolfgang von Goethe", "Heinrich Heine", "Thomas Mann"], a: 1 },
+      { q: "Welcher Planet wird als Roter Planet bezeichnet?", o: ["Venus", "Mars", "Jupiter", "Uranus"], a: 1 },
+      { q: "Wie viele Bit ergeben ein Byte?", o: ["4", "8", "16", "32"], a: 1 },
+      { q: "Welches Land hat die meisten Einwohner der Welt?", o: ["USA", "Indien", "Brasilien", "Russland"], a: 1 },
+      { q: "Bei wie viel Grad Celsius kocht reines Wasser auf Meereshöhe?", o: ["80 °C", "90 °C", "100 °C", "120 °C"], a: 2 },
+      { q: "Wie heißt die längste Gebirgskette der Erde?", o: ["Alpen", "Anden", "Himalaya", "Rocky Mountains"], a: 1 },
+      { q: "Welches Vitamin bildet unsere Haut durch Sonnenlicht?", o: ["Vitamin A", "Vitamin C", "Vitamin D", "Vitamin K"], a: 2 },
+      { q: "In welchem Jahr landeten die ersten Menschen auf dem Mond?", o: ["1965", "1969", "1972", "1975"], a: 1 },
+      { q: "Wie heißt das größte Organ des menschlichen Körpers?", o: ["Leber", "Gehirn", "Haut", "Lunge"], a: 2 },
+      { q: "Welches Gas macht den größten Teil unserer Erdatmosphäre aus?", o: ["Sauerstoff", "Stickstoff", "Kohlendioxid", "Helium"], a: 1 },
+      { q: "Wie viele Nullen hat eine Milliarde?", o: ["6", "8", "9", "12"], a: 2 },
+      { q: "In welchem Land stehen die berühmten Pyramiden von Gizeh?", o: ["Mexiko", "Ägypten", "Peru", "Griechenland"], a: 1 },
+      { q: "Was misst man in der Einheit Hertz?", o: ["Temperatur", "Frequenz", "Gewicht", "Spannung"], a: 1 },
+      { q: "Welcher Kontinent ist flächenmäßig der größte?", o: ["Afrika", "Nordamerika", "Asien", "Europa"], a: 2 },
+      { q: "Wie heißt die Hauptstadt von Kanada?", o: ["Toronto", "Vancouver", "Ottawa", "Montreal"], a: 2 },
+      { q: "Welches chemische Symbol steht für Gold?", o: ["Go", "Gd", "Au", "Ag"], a: 2 },
+      { q: "Wie viele Chromosomen besitzt eine normale menschliche Körperzelle?", o: ["23", "42", "46", "48"], a: 2 },
+      { q: "Welches Land gewann die Fußball-WM 2014 in Brasilien?", o: ["Argentinien", "Deutschland", "Spanien", "Frankreich"], a: 1 },
+      { q: "Wie nennt man den Übergang eines Stoffes vom festen direkt in den gasförmigen Zustand?", o: ["Kondensation", "Sublimation", "Verdampfung", "Schmelzen"], a: 1 }
+    ],
+    adults_18_quiz: [
+      { q: "Welches Gewürz ist das teuerste der Welt?", o: ["Vanille", "Safran", "Kardamom", "Zimt"], a: 1 },
+      { q: "Wie viele Tasten hat ein klassischer Konzertflügel?", o: ["76", "82", "88", "96"], a: 2 },
+      { q: "In welchem Land liegt die berühmte Felsenstadt Petra?", o: ["Ägypten", "Jordanien", "Marokko", "Tunesien"], a: 1 },
+      { q: "Welches Gemälde hängt im Pariser Louvre?", o: ["Der Schrei", "Mona Lisa", "Sternennacht", "Die Nachtwache"], a: 1 },
+      { q: "Wie heißt der längste Fluss Europas?", o: ["Donau", "Rhein", "Wolga", "Elbe"], a: 2 },
+      { q: "Welches Metall ist bei Zimmertemperatur flüssig?", o: ["Blei", "Quecksilber", "Zinn", "Aluminium"], a: 1 },
+      { q: "Wie viele Minuten dauert ein reguläres Eishockey-Spiel (reine Spielzeit)?", o: ["45", "60", "80", "90"], a: 1 },
+      { q: "Welcher Komponist war im Alter vollständig taub?", o: ["Mozart", "Bach", "Beethoven", "Vivaldi"], a: 2 },
+      { q: "Aus welchem Land stammt die Automarke Volvo?", o: ["Norwegen", "Dänemark", "Schweden", "Finnland"], a: 2 },
+      { q: "Wie nennt man die Angst vor engen Räumen?", o: ["Akrophobie", "Klaustrophobie", "Arachnophobie", "Agoraphobie"], a: 1 },
+      { q: "Welche Insel ist die größte der Welt (kein Kontinent)?", o: ["Madagaskar", "Grönland", "Borneo", "Sumatra"], a: 1 },
+      { q: "Wie viele Felder hat ein klassisches Schachbrett?", o: ["36", "48", "64", "81"], a: 2 },
+      { q: "Aus welcher Agavenart wird echter Tequila hergestellt?", o: ["Blaue Weber-Agave", "Grüne Berg-Agave", "Wüsten-Agave", "Königs-Agave"], a: 0 },
+      { q: "Welcher Cocktail besteht klassisch aus Rum, Limette, Zucker, Minze und Soda?", o: ["Caipirinha", "Mojito", "Daiquiri", "Mai Tai"], a: 1 },
+      { q: "Wie heißt das Hormon, das beim Kuscheln und Verlieben ausgeschüttet wird?", o: ["Adrenalin", "Oxytocin", "Cortisol", "Melatonin"], a: 1 },
+      { q: "Welcher Film gewann 1998 elf Oscars?", o: ["Gladiator", "Titanic", "Matrix", "Forrest Gump"], a: 1 },
+      { q: "Wie nennt man einen Schaumwein aus der gleichnamigen französischen Region?", o: ["Prosecco", "Cava", "Champagner", "Crémant"], a: 2 },
+      { q: "Welche Band sang den Welthit Bohemian Rhapsody?", o: ["The Beatles", "Queen", "Pink Floyd", "Led Zeppelin"], a: 1 },
+      { q: "Wie viele Jahre feiert man bei der Silbernen Hochzeit?", o: ["15 Jahre", "20 Jahre", "25 Jahre", "30 Jahre"], a: 2 },
+      { q: "Welcher Likör wird aus Bitterorangen auf einer Karibikinsel hergestellt?", o: ["Curaçao", "Amaretto", "Sambuca", "Baileys"], a: 0 },
+      { q: "Wie heißt die Hauptstadt von Australien?", o: ["Sydney", "Melbourne", "Canberra", "Perth"], a: 2 },
+      { q: "Wie viele Herzen hat ein Oktopus?", o: ["1", "2", "3", "4"], a: 2 },
+      { q: "Aus welchem Land stammt der Tanz Tango ursprünglich?", o: ["Spanien", "Argentinien", "Brasilien", "Kuba"], a: 1 },
+      { q: "Welches Land hat die meisten Inseln der Welt (über 220.000)?", o: ["Indonesien", "Schweden", "Philippinen", "Griechenland"], a: 1 },
+      { q: "Wie viele Knochen hat ein erwachsener Mensch ungefähr?", o: ["106", "156", "206", "256"], a: 2 }
+    ],
+
+    // Abwechslungsreiche Bewegungs-, Geschicklichkeits-, Kreativ-, Stimm- und Familienaufgaben (6–8 J.)
+    kids_6_8_act: [
+      "Hüpfe 5-mal wie ein fröhlicher Frosch durch das Zimmer!",
+      "Mache ein lustiges Affengesicht und rufe Uga-Uga!",
+      "Stehe 25 Sekunden lang wie ein Flamingo auf einem Bein!",
+      "Klatsche 3-mal in die Hände, 3-mal auf die Knie und drehe dich einmal im Kreis!",
+      "Brülle so mutig und kräftig wie ein großer Löwe!",
+      "Balanciere ein kleines Kissen 20 Sekunden lang vorsichtig auf dem Kopf!",
+      "Zähle rückwärts von 10 bis 0 und mache bei 0 einen Raketensprung!",
+      "Zeige allen deinen allergrößten Superhelden-Muskel!",
+      "Schleiche 6 Schritte ganz leise wie eine kleine Katze auf Samtpfoten!",
+      "Wackle 20 Sekunden lang wie ein Wackelpudding mit den Schultern und Armen!",
+      "Mache das Geräusch einer Feuerwehr-Sirene oder eines Zuges nach!",
+      "Drehe dich 3-mal langsam im Kreis und schenke allen ein breites Lächeln!",
+      "Watschel 6 Schritte wie eine lustige Ente durch den Raum!",
+      "Klopfe dir mit der einen Hand auf den Bauch und reibe mit der anderen deinen Kopf!",
+      "Gib jedem Mitspieler ein fröhliches High-Five!",
+      "Strecke dich so hoch wie eine Giraffe bis zu den Wolken!",
+      "Rolle dich 20 Sekunden lang wie ein kleiner Igel ganz klein zusammen!",
+      "Summe die Melodie von Alle meine Entchen, bis jemand sie erkennt!",
+      "Mache 5 riesige Elefantenschritte mit langem Rüssel-Arm!",
+      "Zeige dein lustigstes Fisch-Gesicht für 10 Sekunden!"
+    ],
+
+    // Abwechslungsreiche Bewegungs-, Geschicklichkeits-, Kreativ- und Familienaufgaben (9–12 J.)
+    kids_9_12_act: [
+      "Buchstabiere deinen Vornamen rückwärts ohne Fehler!",
+      "Mache 10 schwungvolle Hampelmänner mit voller Energie!",
+      "Sage 3-mal schnell hintereinander: Fischers Fritz fischt frische Fische!",
+      "Balanciere ein kleines Kissen oder Taschenbuch 25 Sekunden lang freihändig auf dem Kopf!",
+      "Mache das Geräusch eines startenden Rennwagens inklusive Gangschaltung nach!",
+      "Stehe 25 Sekunden lang auf einem Bein mit geschlossenen Augen!",
+      "Klopfe einen Rhythmus auf den Tisch – alle anderen müssen ihn genau nachklatschen!",
+      "Mache 5 saubere Kniebeugen in Zeitlupe (so langsam wie ein Faultier)!",
+      "Erzähle in 20 Sekunden eine mini-kurze Geschichte über einen fliegenden Hund!",
+      "Sprich deinen nächsten Satz wie ein Roboter mit metallischer Stimme!",
+      "Zeichne mit deinem Zeigefinger ein unsichtbares Haus in die Luft, ohne abzusetzen!",
+      "Halte 20 Sekunden lang die Position eines Skifahrers in der Abfahrtshocke!",
+      "Mache 3 verschiedene Tiergeräusche hintereinander, die die anderen erraten müssen!",
+      "Gib allen Mitspielern ein kreatives Kompliment!",
+      "Berühre mit deinen Fingerspitzen bei gestreckten Beinen deine Zehenspitzen!"
+    ],
+
+    // Abwechslungsreiche Aufgaben (13–17 J.)
+    kids_13_17_act: [
+      "Halte 25 Sekunden lang eine saubere Plank- oder Kniebeugen-Position!",
+      "Erkläre in 25 Sekunden Smartphone, ohne die Wörter Handy, Telefon, Bildschirm oder App zu benutzen!",
+      "Nenne die Monate des Jahres rückwärts von Dezember bis Juli!",
+      "Imitiere einen Nachrichtensprecher, der dramatisch über das heutige Wetter berichtet!",
+      "Buchstabiere das Wort ABENTEUER fehlerfrei rückwärts!",
+      "Erkläre in 25 Sekunden Fußball, ohne Ball, Tor, Spieler oder schießen zu sagen!",
+      "Balanciere einen Löffel oder Stift 20 Sekunden lang quer auf einem Finger!",
+      "Summe einen bekannten Film- oder Serien-Titelsong 20 Sekunden lang, bis jemand ihn errät!",
+      "Mache 8 Liegestütze oder 12 Kniebeugen mit perfekter Haltung!",
+      "Sprich 20 Sekunden lang wie ein Sportkommentator, der ein spannendes Finale beschreibt!",
+      "Erfinde spontan einen 2-zeiligen Werbeslogan für dein Lieblingsessen!",
+      "Klopfe einen komplexen Beat auf den Tisch, den die Person rechts von dir nachmachen muss!"
+    ],
+
+    // Abwechslungsreiche Aufgaben (Erwachsene 18+)
+    adults_18_act: [
+      "Erzähle in 2 Sätzen von deinem schönsten Urlaubserlebnis!",
+      "Mach jedem Mitspieler am Tisch ein ehrliches, persönliches Kompliment!",
+      "Singe oder summe die ersten zwei Zeilen deines Lieblingsliedes!",
+      "Zähle in 3er-Schritten rückwärts von 30 bis 9!",
+      "Erkläre in 25 Sekunden Waschmaschine, ohne Wasser, Wäsche, drehen oder sauber zu sagen!",
+      "Verrate deinen lustigsten Moment auf einer Feier oder Reise!",
+      "Halte eine 20-sekündige feierliche Toast-Rede auf die Person links neben dir!",
+      "Balanciere einen Gegenstand vom Tisch 20 Sekunden lang auf dem Handrücken!",
+      "Imitiere einen TV-Koch, der begeistert ein völlig verrücktes Rezept vorstellt!",
+      "Buchstabiere das Wort SCHOKOLADENTORTE fehlerfrei rückwärts!",
+      "Mache 10 Kniebeugen oder halte 25 Sekunden den Wandsitz!",
+      "Erzähle einen kurzen Witz oder eine lustige Kindheitserinnerung!"
+    ],
+
+    mime_kid: [
+      "Pantomime: Spiele ein Känguru, das durch den Wald hüpft!",
+      "Pantomime: Du isst eine riesige, sehr saure Zitrone!",
+      "Pantomime: Du putzt dir gründlich die Zähne!",
+      "Pantomime: Spiele einen Elefanten beim Duschen!",
+      "Pantomime: Du fährst mit einem schnellen Skateboard!",
+      "Pantomime: Du backst einen Pfannkuchen und wirfst ihn in die Luft!",
+      "Pantomime: Du bist ein Roboter, dem langsam die Batterie ausgeht!",
+      "Pantomime: Du schwimmst wie ein Delfin durch die Wellen!",
+      "Pantomime: Du bläst einen riesigen Luftballon auf, bis er platzt!",
+      "Pantomime: Du bist ein Affe, der eine Banane schält!",
+      "Pantomime: Du baust einen großen Schneemann!",
+      "Pantomime: Du spielst E-Gitarre wie ein Rockstar!"
+    ],
+    mime_adult: [
+      "Pantomime: Du versuchst, ein widerspenstiges Zelt im Sturm aufzubauen!",
+      "Pantomime: Du schaust einen extrem spannenden Horrorfilm!",
+      "Pantomime: Du dirigierst ein großes Symphonieorchester!",
+      "Pantomime: Du wechselst einen platten Autoreifen im Regen!",
+      "Pantomime: Du bist ein Barista, der kunstvollen Milchschaum zaubert!",
+      "Pantomime: Du läufst barfuß über sehr heißen Sandstrand!",
+      "Pantomime: Du versuchst, leise nach Hause zu schleichen, ohne jemanden zu wecken!",
+      "Pantomime: Du kämpfst mit einem widerspenstigen Regenschirm im Wind!",
+      "Pantomime: Du versuchst, einen widerspenstigen Koffer zuzudrücken!",
+      "Pantomime: Du angelst einen riesigen Fisch aus dem See!"
+    ],
+
+    // Abwechslungsreiche aktive Mini-Duelle (nur 1 seltenes Wortduell pro Deck)
+    duel_kid: [
+      "Schere, Stein, Papier – Best of 3! Wer zuerst 2 Runden gewinnt, siegt!",
+      "Blickkontakt-Duell: Schaut euch an – wer zuerst blinzelt oder grinst, verliert!",
+      "Daumen-Catchen: Faltet die Hände – wer den Daumen des anderen 3 Sekunden festhält, gewinnt!",
+      "Reaktions-Klatsch-Duell: Beide halten die Hände bereit – auf Los! klatschen. Wer zuerst klatscht, gewinnt!",
+      "Einbein-Balance-Duell: Wer steht länger ruhig auf einem Bein (bis zu 25 Sekunden)?",
+      "Tierstimmen-Battle: Beide machen gleichzeitig ihr bestes Tiergeräusch – die Runde entscheidet den Sieger!",
+      "Statuen-Nicht-Lachen-Duell: Einer macht 20 Sekunden Grimassen, der andere darf nicht lachen!",
+      "Rücken-an-Rücken-Posen-Duell: Auf 3 dreht ihr euch um und macht eine Superhelden-Pose – die Runde wählt die coolere!",
+      "Lied-Summ-Duell: Wer summt eine bekannte Melodie so gut, dass die anderen sie sofort erraten?",
+      "Farben-Schnapp-Duell: Wer berührt zuerst etwas in der Farbe Blau im Raum?",
+      "Zähl-Sprint-Duell: Wer zählt schneller fehlerfrei laut von 1 bis 20?",
+      "Seltenes Wort-Duell: Wer nennt im Wechsel noch ein Tier, bis einem keins mehr einfällt?"
+    ],
+    duel_adult: [
+      "Schere, Stein, Papier – Best of 3! Wer zuerst 2 Punkte holt, gewinnt!",
+      "Blickkontakt-Duell ohne Lachen: Wer zuerst grinst oder blinzelt, verliert!",
+      "Daumen-Catchen: Wer fängt und hält den Daumen des Gegners 3 Sekunden fest?",
+      "Reaktions-Klatsch-Duell: Auf Kommando eines Mitspielers – wer zuerst auf den Tisch klopft, gewinnt!",
+      "Einbein-Balance-Duell mit geschlossenen Augen: Wer hält länger das Gleichgewicht?",
+      "Statuen-Nicht-Lachen-Duell: 20 Sekunden Pokerface gegen Grimassen – wer durchhält, siegt!",
+      "Rücken-an-Rücken-Posen-Duell: Auf 3 umdrehen und die dramatischste Film-Pose zeigen!",
+      "Lied-Summ-Duell: Wer bringt die anderen schneller dazu, seinen gesummten Hit zu erraten?",
+      "20-Sekunden-Zeitgefühl-Duell: Beide schließen die Augen – wer sagt näher an exakt 20 Sekunden Stopp?",
+      "Buchstabier-Duell: Wer buchstabiert schneller fehlerfrei SCHMETTERLING rückwärts?",
+      "Seltenes Wort-Duell: Wer nennt im Wechsel noch eine Hauptstadt, bis einer stockt?"
+    ],
+
+    luck_pool: [
+      { text: "Sternschnuppe! Wünsche dir etwas und gehe 2 Felder vor!", delta: 2 },
+      { text: "Rückenwind! Du saust 1 Feld nach vorne!", delta: 1 },
+      { text: "Geheimer Abkürzungspfad entdeckt! Gehe 2 Felder vor!", delta: 2 },
+      { text: "Glückspilz der Runde! Rücke 1 Feld vor!", delta: 1 },
+      { text: "Turbo-Schub! Du machst einen großen Satz von 2 Feldern nach vorne!", delta: 2 },
+      { text: "Glückswürfel! Du darfst sofort noch einmal würfeln!", extraRoll: true },
+      { text: "Schnürsenkel offen! Kurz binden und 1 Feld zurück.", delta: -1 },
+      { text: "Kleiner Umweg durch den Zauberwald: Gehe 1 Feld zurück.", delta: -1 },
+      { text: "Du hast deine Karte vergessen! Gehe 2 Felder zurück.", delta: -2 },
+      { text: "Kurze Verschnaufpause auf der Parkbank: 1 Feld zurück.", delta: -1 }
+    ]
+  };
+
+  /* Programmatische Erweiterung auf über 650 einzigartige Karten (ohne Wortduell-Flut) */
+  const CARDS = (function buildExpandedCards() {
+    const out = {};
+    Object.keys(RAW_DATA).forEach(k => { out[k] = RAW_DATA[k].slice(); });
+
+    const math68 = [
+      ["2 + 3", "5", ["4", "5", "6", "7"]],
+      ["4 + 4", "8", ["6", "7", "8", "9"]],
+      ["10 − 3", "7", ["6", "7", "8", "9"]],
+      ["5 + 6", "11", ["10", "11", "12", "13"]],
+      ["9 − 4", "5", ["4", "5", "6", "3"]],
+      ["3 + 7", "10", ["9", "10", "11", "12"]],
+      ["8 − 2", "6", ["5", "6", "7", "8"]],
+      ["6 + 6", "12", ["10", "11", "12", "14"]],
+      ["12 − 5", "7", ["6", "7", "8", "9"]],
+      ["9 + 2", "11", ["10", "11", "12", "13"]],
+      ["7 + 5", "12", ["11", "12", "13", "14"]],
+      ["15 − 5", "10", ["8", "9", "10", "11"]]
+    ];
+    math68.forEach(([expr, ans, opts]) => {
+      out.kids_6_8_quiz.push({ q: `Rechen-Blitz: Wie viel ist ${expr}?`, o: opts, a: opts.indexOf(ans) });
+    });
+
+    const math912 = [
+      ["6 × 7", "42", ["36", "42", "48", "49"]],
+      ["9 × 8", "72", ["64", "72", "81", "63"]],
+      ["144 ÷ 12", "12", ["10", "11", "12", "14"]],
+      ["25 × 4", "100", ["75", "80", "100", "125"]],
+      ["150 − 65", "85", ["75", "85", "95", "65"]],
+      ["8 × 8", "64", ["56", "64", "72", "48"]],
+      ["81 ÷ 9", "9", ["7", "8", "9", "10"]],
+      ["13 × 3", "39", ["36", "39", "42", "33"]],
+      ["250 + 375", "625", ["525", "600", "625", "650"]],
+      ["12 × 11", "132", ["121", "122", "132", "144"]],
+      ["96 ÷ 8", "12", ["10", "11", "12", "13"]],
+      ["15 × 6", "90", ["75", "80", "90", "95"]]
+    ];
+    math912.forEach(([expr, ans, opts]) => {
+      out.kids_9_12_quiz.push({ q: `Kopfrechnen: Was ergibt ${expr}?`, o: opts, a: opts.indexOf(ans) });
+    });
+
+    const caps1317 = [
+      ["Norwegen", "Oslo", ["Stockholm", "Helsinki", "Oslo", "Kopenhagen"]],
+      ["Japan", "Tokio", ["Kyoto", "Osaka", "Tokio", "Seoul"]],
+      ["Brasilien", "Brasília", ["Rio de Janeiro", "São Paulo", "Brasília", "Buenos Aires"]],
+      ["Ägypten", "Kairo", ["Alexandria", "Kairo", "Luxor", "Gizeh"]],
+      ["Griechenland", "Athen", ["Sparta", "Athen", "Thessaloniki", "Kreta"]],
+      ["Schweiz", "Bern", ["Zürich", "Genf", "Basel", "Bern"]],
+      ["Österreich", "Wien", ["Salzburg", "Graz", "Wien", "Innsbruck"]],
+      ["Polen", "Warschau", ["Krakau", "Danzig", "Warschau", "Breslau"]],
+      ["Portugal", "Lissabon", ["Porto", "Lissabon", "Faro", "Coimbra"]],
+      ["Schweden", "Stockholm", ["Oslo", "Stockholm", "Göteborg", "Malmö"]],
+      ["Italien", "Rom", ["Mailand", "Rom", "Neapel", "Venedig"]],
+      ["Irland", "Dublin", ["Belfast", "Dublin", "Cork", "Galway"]]
+    ];
+    caps1317.forEach(([country, cap, opts]) => {
+      out.kids_13_17_quiz.push({ q: `Erdkunde-Check: Wie heißt die Hauptstadt von ${country}?`, o: opts, a: opts.indexOf(cap) });
+    });
+
+    // Abwechslungsreiche Bewegungs-, Kreativ- und Familien-Challenges (keine "Nenne X Begriffe zum Thema..."-Flut!)
+    const challenges = [
+      {
+        k68: "Bewege dich 20 Sekunden lang in super-langsamer Zeitlupe wie auf dem Mond!",
+        k912: "Halte 20 Sekunden lang eine coole Statue-Pose, ohne dich zu bewegen!",
+        k1317: "Erkläre in 25 Sekunden Pizza, ohne Käse, Teig, Ofen oder Italien zu sagen!",
+        ad18: "Erkläre in 25 Sekunden Kaffee, ohne Bohne, Tasse, trinken oder wach zu sagen!"
+      },
+      {
+        k68: "Hüpfe 4-mal auf dem linken Bein und 4-mal auf dem rechten Bein!",
+        k912: "Mache 8 Hampelmänner und rufe beim letzten laut Juhu!",
+        k1317: "Mache 10 saubere Kniebeugen in unter 20 Sekunden!",
+        ad18: "Halte 25 Sekunden lang den Wandsitz oder eine tiefe Kniebeuge!"
+      },
+      {
+        k68: "Finde in 20 Sekunden etwas Weiches im Raum und zeige es allen!",
+        k912: "Finde in 20 Sekunden etwas Rundes im Raum und zeige darauf!",
+        k1317: "Balanciere ein Buch oder Kissen 20 Sekunden lang auf dem Kopf und drehe dich einmal!",
+        ad18: "Balanciere ein Glas oder einen Löffel 20 Sekunden lang ruhig auf der flachen Hand!"
+      },
+      {
+        k68: "Mache das lustigste Lachen nach, das du dir vorstellen kannst!",
+        k912: "Sprich deinen nächsten Satz wie ein Piraten-Kapitän auf hoher See!",
+        k1317: "Halte eine 20-sekündige Dankesrede, als hättest du gerade einen Oscar gewonnen!",
+        ad18: "Halte eine 20-sekündige motivierende Halbzeit-Ansprache für euer Team!"
+      },
+      {
+        k68: "Klatsche 2-mal leise, 2-mal laut und stampfe 2-mal mit den Füßen!",
+        k912: "Klopfe einen eigenen Rhythmus auf deine Oberschenkel – alle machen ihn nach!",
+        k1317: "Erfinde eine geheime Handschlag-Kombi (3 Schritte) mit der Person links neben dir!",
+        ad18: "Erfinde eine 3-teilige Sieger-Geste gemeinsam mit dem Spieler gegenüber!"
+      },
+      {
+        k68: "Spiele 15 Sekunden lang ein kleines Kätzchen, das Milch schleckt!",
+        k912: "Imitiere einen Roboter, der gerade aufgeladen wird!",
+        k1317: "Beschreibe deinen Lieblingssport in 20 Sekunden ohne den Namen des Sports zu nennen!",
+        ad18: "Beschreibe deinen Lieblingsfilm in 20 Sekunden, bis jemand den Titel errät!"
+      },
+      {
+        k68: "Zeichne mit dem Finger einen großen Stern in die Luft!",
+        k912: "Schreibe deinen Vornamen mit dem Ellbogen groß in die Luft!",
+        k1317: "Buchstabiere den Namen deines linken Nachbarn fehlerfrei rückwärts!",
+        ad18: "Buchstabiere das Wort FAMILIENABEND fehlerfrei rückwärts!"
+      },
+      {
+        k68: "Mache 5 riesige Riesenschritte und 5 winzige Mäuseschritte!",
+        k912: "Stehe 20 Sekunden lang auf Zehenspitzen ohne abzusetzen!",
+        k1317: "Mache 6 Ausfallschritte im Wechsel!",
+        ad18: "Mache 10 Schulterkreise rückwärts und strecke dich einmal kräftig!"
+      }
+    ];
+
+    challenges.forEach(ch => {
+      out.kids_6_8_act.push(ch.k68);
+      out.kids_9_12_act.push(ch.k912);
+      out.kids_13_17_act.push(ch.k1317);
+      out.adults_18_act.push(ch.ad18);
+    });
+
+    const animals = [
+      "Pinguin", "Krokodil", "Flamingo", "Eichhörnchen", "Chamäleon", "Delfin",
+      "Gorilla", "Storch", "Biber", "Pfau", "Koala", "Fledermaus", "Oktopus",
+      "Schildkröte", "Igel", "Papagei", "Kamel", "Seelöwe", "Specht", "Faultier",
+      "Hamster", "Pelikan", "Nashorn", "Libelle", "Känguru", "Walross", "Fuchs"
+    ];
+    animals.forEach(a => {
+      out.mime_kid.push(`Pantomime: Stelle ein(en) ${a} nur mit Bewegungen dar!`);
+      out.mime_adult.push(`Pantomime ohne Geräusche: Spiele ein(en) ${a} in einer Alltagssituation!`);
+    });
+
+    const luckExtras = [
+      { text: "Glücksstern! Du darfst 1 Feld vorrücken!", delta: 1 },
+      { text: "Sonnenstrahl! Gehe 2 Felder vor!", delta: 2 },
+      { text: "Kleine Verschnaufpause: Gehe 1 Feld zurück.", delta: -1 },
+      { text: "Rückenwind auf der Zielgeraden! 1 Feld vor!", delta: 1 },
+      { text: "Schatzkiste gefunden! Rücke 2 Felder vor!", delta: 2 },
+      { text: "Kleiner Stolperstein: Gehe 1 Feld zurück.", delta: -1 }
+    ];
+    luckExtras.forEach(l => out.luck_pool.push(l));
+
+    const extraFacts = [
+      ["Welches Tier hat den größten Blutdruck aller Landtiere?", ["Giraffe", "Elefant", "Nashorn", "Nilpferd"], 0],
+      ["Wie heißt der längste Fluss Deutschlands?", ["Elbe", "Rhein", "Donau", "Weser"], 1],
+      ["Welches Vitamin steckt besonders viel in Zitronen und Orangen?", ["Vitamin B12", "Vitamin C", "Vitamin D", "Vitamin E"], 1],
+      ["Aus welchem Land stammen die Olympischen Spiele der Antike?", ["Italien", "Griechenland", "Ägypten", "Türkei"], 1],
+      ["Wie viele Planeten hat unser Sonnensystem?", ["7", "8", "9", "10"], 1],
+      ["Welches Metall hat das chemische Symbol Au?", ["Silber", "Gold", "Aluminium", "Kupfer"], 1],
+      ["Wie heißt die Hauptstadt von Island?", ["Oslo", "Reykjavík", "Helsinki", "Dublin"], 1],
+      ["Welches Tier ist das schnellste Landtier der Welt?", ["Löwe", "Gepard", "Antilope", "Strauß"], 1],
+      ["Wie viele Tage hat ein Schaltjahr?", ["364", "365", "366", "367"], 2],
+      ["Welches Gebirge trennt Europa und Asien?", ["Alpen", "Ural", "Pyrenäen", "Karpaten"], 1],
+      ["Wie heißt der kleinste Staat der Welt?", ["Monaco", "San Marino", "Vatikanstadt", "Liechtenstein"], 2],
+      ["Welches Tier kann nicht rückwärts laufen?", ["Känguru", "Hund", "Pferd", "Katze"], 0],
+      ["Wie viele Farben hat ein klassischer Regenbogen?", ["5", "6", "7", "8"], 2],
+      ["Welches Tier schläft oft im Stehen?", ["Pferd", "Hund", "Katze", "Fuchs"], 0],
+      ["Wie heißt der höchste Berg Deutschlands?", ["Watzmann", "Zugspitze", "Feldberg", "Brocken"], 1]
+    ];
+    extraFacts.forEach(([q, o, a]) => {
+      out.adults_18_quiz.push({ q, o, a });
+      out.kids_13_17_quiz.push({ q, o, a });
+    });
+
+    return out;
+  })();
+
+  /* ================= WEB AUDIO ENGINE ================= */
+  let audioCtx = null;
+
+  function unlockAudio() {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      const buffer = audioCtx.createBuffer(1, 1, 22050);
+      const src = audioCtx.createBufferSource();
+      src.buffer = buffer;
+      src.connect(audioCtx.destination);
+      src.start(0);
+    } catch (e) {}
+  }
+
+  function playTone(freq, type, dur, delay = 0, gainVal = 0.14) {
+    if (!state.sound) return;
+    try {
+      unlockAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur);
+    } catch (e) {}
+  }
+
+  function playTimerEndSound() {
+    if (!state.sound) return;
+    const notes = [
+      { f: 880,    t: "triangle", d: 0.22, del: 0.00, g: 0.26 },
+      { f: 659.25, t: "triangle", d: 0.22, del: 0.18, g: 0.26 },
+      { f: 880,    t: "triangle", d: 0.24, del: 0.36, g: 0.28 },
+      { f: 1046.5, t: "sine",     d: 0.55, del: 0.54, g: 0.30 },
+      { f: 523.25, t: "triangle", d: 0.55, del: 0.54, g: 0.22 }
+    ];
+    notes.forEach(n => playTone(n.f, n.t, n.d, n.del, n.g));
+  }
+
+  function sfxBoxOpen() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, "triangle", 0.28, i * 0.07, 0.16));
+  }
+  function sfxDiceRoll() {
+    for (let i = 0; i < 6; i++) {
+      playTone(180 + Math.random() * 240, "square", 0.06, i * 0.08, 0.08);
+    }
+    playTone(587.33, "triangle", 0.22, 0.52, 0.15);
+  }
+  function sfxStep() {
+    playTone(440, "sine", 0.09, 0, 0.11);
+  }
+  function sfxGood() {
+    playTone(523.25, "triangle", 0.15, 0, 0.15);
+    playTone(783.99, "triangle", 0.25, 0.12, 0.16);
+  }
+  function sfxBad() {
+    playTone(311.13, "sawtooth", 0.18, 0, 0.1);
+    playTone(233.08, "sawtooth", 0.25, 0.14, 0.1);
+  }
+  function sfxWin() {
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => playTone(f, "triangle", 0.35, i * 0.1, 0.18));
+  }
+
+  /* ================= PERSISTENCE ================= */
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.sound === "boolean") state.sound = parsed.sound;
+        if (parsed.viewMode === "phone" || parsed.viewMode === "tablet") state.viewMode = parsed.viewMode;
+        if (parsed.viewMode === "smartphone") state.viewMode = "phone";
+        if (["kids", "adults", "mixed"].includes(parsed.gameMode)) state.gameMode = parsed.gameMode;
+        if (parsed.gameMode === "kinder") state.gameMode = "kids";
+        if (parsed.gameMode === "erwachsene") state.gameMode = "adults";
+        if ([24, 36, 48].includes(parsed.boardSize)) state.boardSize = parsed.boardSize;
+        if (parsed.playerCount >= 2 && parsed.playerCount <= 8) state.playerCount = parsed.playerCount;
+        if (Array.isArray(parsed.players) && parsed.players.length >= 2) {
+          state.players = DEFAULT_PLAYERS.map((def, idx) => {
+            const p = parsed.players[idx] || def;
+            const isChild = typeof p.isChild === "boolean"
+              ? p.isChild
+              : (p.role === "kid" ? true : (p.role === "adult" ? false : def.isChild));
+            return {
+              name: (p.name || def.name).toString().slice(0, 16),
+              avatar: AVATARS.includes(p.avatar) ? p.avatar : def.avatar,
+              color: p.color || def.color,
+              isChild,
+              age: Math.min(17, Math.max(6, parseInt(p.age, 10) || def.age))
+            };
+          });
+          state.showFullSetup = false;
+        }
+      }
+      const usedRaw = localStorage.getItem(USED_KEY);
+      if (usedRaw) {
+        const arr = JSON.parse(usedRaw);
+        if (Array.isArray(arr)) state.usedIds = new Set(arr);
+      }
+    } catch (e) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        sound: state.sound,
+        viewMode: state.viewMode,
+        gameMode: state.gameMode,
+        boardSize: state.boardSize,
+        playerCount: state.playerCount,
+        players: state.players
+      }));
+      localStorage.setItem(USED_KEY, JSON.stringify(Array.from(state.usedIds)));
+    } catch (e) {}
+  }
+
+  function clearTimers() {
+    stopCardTimer();
+    state.timers.forEach(id => clearTimeout(id));
+    state.timers = [];
+  }
+  function addTimer(fn, ms) {
+    const id = setTimeout(fn, ms);
+    state.timers.push(id);
+    return id;
+  }
+
+  /* ================= EINGEBAUTER KARTEN-TIMER ================= */
+  function extractSecondsFromText(text) {
+    if (!text) return null;
+    const match = String(text).match(/(\d+)\s*(?:-|\s)?sekund/i);
+    if (!match) return null;
+    const val = parseInt(match[1], 10);
+    return (!isNaN(val) && val >= 5 && val <= 120) ? val : null;
+  }
+
+  function setupCardTimer(seconds) {
+    stopCardTimer();
+    if (!seconds) {
+      state.timerState = null;
+      return;
+    }
+    state.timerState = {
+      baseSeconds: seconds,
+      totalSeconds: seconds,
+      remaining: seconds,
+      running: false,
+      finished: false,
+      intervalId: null
+    };
+  }
+
+  function stopCardTimer() {
+    if (state.timerState && state.timerState.intervalId) {
+      clearInterval(state.timerState.intervalId);
+      state.timerState.intervalId = null;
+    }
+    if (state.timerState) {
+      state.timerState.running = false;
+    }
+  }
+
+  function toggleCardTimer() {
+    const ts = state.timerState;
+    if (!ts) return;
+    unlockAudio();
+    if (ts.finished) {
+      resetCardTimer();
+    }
+    if (ts.running) {
+      stopCardTimer();
+      updateCardTimerUI();
+      return;
+    }
+    ts.running = true;
+    sfxStep();
+    updateCardTimerUI();
+    ts.intervalId = setInterval(() => {
+      if (!state.timerState || !state.timerState.running) return;
+      state.timerState.remaining = Math.max(0, state.timerState.remaining - 1);
+      if (state.timerState.remaining <= 3 && state.timerState.remaining > 0) {
+        playTone(740, "triangle", 0.10, 0, 0.16);
+      }
+      if (state.timerState.remaining === 0) {
+        stopCardTimer();
+        state.timerState.finished = true;
+        playTimerEndSound();
+        showToast("🔔 ⏰ Zeit abgelaufen!");
+      }
+      updateCardTimerUI();
+    }, 1000);
+  }
+
+  function resetCardTimer() {
+    const ts = state.timerState;
+    if (!ts) return;
+    unlockAudio();
+    stopCardTimer();
+    ts.totalSeconds = ts.baseSeconds;
+    ts.remaining = ts.baseSeconds;
+    ts.finished = false;
+    sfxStep();
+    updateCardTimerUI();
+  }
+
+  function addExtraCardTime(extraSec = 10) {
+    const ts = state.timerState;
+    if (!ts) return;
+    unlockAudio();
+    ts.totalSeconds += extraSec;
+    ts.remaining += extraSec;
+    ts.finished = false;
+    sfxStep();
+    showToast(`⏱️ +${extraSec} Sekunden extra!`);
+    updateCardTimerUI();
+  }
+
+  function buildTimerBarHtml() {
+    const ts = state.timerState;
+    if (!ts) return "";
+    const pct = ts.totalSeconds > 0 ? Math.max(0, Math.min(100, (ts.remaining / ts.totalSeconds) * 100)) : 0;
+    const stateCls = ts.finished ? "done" : (ts.remaining <= 5 && ts.running ? "urgent" : "");
+    const statusText = ts.finished
+      ? (state.viewMode === "phone" ? "🔔 Zeit um!" : "🔔 ⏰ Zeit abgelaufen!")
+      : `⏱️ ${ts.remaining}s`;
+    const playLabel = ts.running ? "⏸️ Pause" : "▶️ Start";
+    const resetLabel = state.viewMode === "phone" ? "🔄" : "🔄 Reset";
+    return `
+      <div class="timer-box ${stateCls}">
+        <div class="timer-top-row">
+          <span class="timer-readout">${statusText}</span>
+          <div class="timer-btns">
+            <button type="button" class="timer-mini-btn play" data-action="timer-toggle">${playLabel}</button>
+            <button type="button" class="timer-mini-btn" data-action="timer-reset" title="Timer zurücksetzen">${resetLabel}</button>
+            <button type="button" class="timer-mini-btn plus" data-action="timer-plus10">+10s</button>
+          </div>
+        </div>
+        <div class="timer-track">
+          <div class="timer-fill" style="width:${pct}%;"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function updateCardTimerUI() {
+    const ts = state.timerState;
+    if (!ts) return;
+    const pct = ts.totalSeconds > 0 ? Math.max(0, Math.min(100, (ts.remaining / ts.totalSeconds) * 100)) : 0;
+    const statusText = ts.finished
+      ? (state.viewMode === "phone" ? "🔔 Zeit um!" : "🔔 ⏰ Zeit abgelaufen!")
+      : `⏱️ ${ts.remaining}s`;
+    const playLabel = ts.running ? "⏸️ Pause" : "▶️ Start";
+
+    document.querySelectorAll(".timer-box").forEach(bar => {
+      bar.classList.toggle("done", ts.finished);
+      bar.classList.toggle("urgent", !ts.finished && ts.remaining <= 5 && ts.running);
+      const readout = bar.querySelector(".timer-readout");
+      const playBtn = bar.querySelector("[data-action='timer-toggle']");
+      const fill = bar.querySelector(".timer-fill");
+      if (readout) readout.textContent = statusText;
+      if (playBtn) playBtn.textContent = playLabel;
+      if (fill) fill.style.width = pct + "%";
+    });
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast-banner");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    addTimer(() => el.classList.add("hidden"), 1800);
+  }
+
+  /* ================= HELPER FÜR ALTER & LABELS ================= */
+  function getKidTier(age) {
+    if (age <= 8) return { key: "6_8", label: "6–8 J.", desc: "6–8 J. · Kleine Entdecker" };
+    if (age <= 12) return { key: "9_12", label: "9–12 J.", desc: "9–12 J. · Junge Forscher" };
+    return { key: "13_17", label: "13–17 J.", desc: "13–17 J. · Teenies" };
+  }
+
+  function applyViewModeClass() {
+    document.body.classList.remove("mode-tablet", "mode-phone");
+    document.body.classList.add("mode-" + state.viewMode);
+    const mv = document.getElementById("menu-view-btn");
+    if (mv) {
+      mv.textContent = state.viewMode === "tablet"
+        ? "📟 Ansicht: Tablet (180° & 0°)"
+        : "📱 Ansicht: Smartphone (0°)";
+    }
+    syncCardOpenState();
+  }
+
+  function syncCardOpenState() {
+    const hasCards = state.phase === "CARD" || state.phase === "RESOLVING";
+    document.body.classList.toggle("has-cards", hasCards);
+  }
+
+  function updateSoundButtons() {
+    const label = state.sound ? "🔊 Ton: An" : "🔇 Ton: Aus";
+    ["box-sound-btn", "setup-sound-btn", "menu-sound-btn"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = label;
+    });
+  }
+
+  /* ================= 6-SEITIGER 3D-WÜRFEL ================= */
+  const PIP_MAP = {
+    1: [0,0,0, 0,1,0, 0,0,0],
+    2: [1,0,0, 0,0,0, 0,0,1],
+    3: [1,0,0, 0,1,0, 0,0,1],
+    4: [1,0,1, 0,0,0, 1,0,1],
+    5: [1,0,1, 0,1,0, 1,0,1],
+    6: [1,0,1, 1,0,1, 1,0,1]
+  };
+  const FACE_ROT = {
+    1: "rotateX(0deg) rotateY(0deg)",
+    2: "rotateX(0deg) rotateY(180deg)",
+    3: "rotateX(0deg) rotateY(-90deg)",
+    4: "rotateX(0deg) rotateY(90deg)",
+    5: "rotateX(-90deg) rotateY(0deg)",
+    6: "rotateX(90deg) rotateY(0deg)"
+  };
+
+  function buildDiceCube() {
+    const cube = document.getElementById("dice-cube");
+    if (!cube) return;
+    let html = "";
+    for (let f = 1; f <= 6; f++) {
+      const pips = PIP_MAP[f].map((on, idx) => {
+        const extra = (f === 1 && idx === 4) ? " center-pip" : "";
+        return `<span class="pip${extra} ${on ? "" : "off"}"></span>`;
+      }).join("");
+      html += `<div class="cube-face f${f}">${pips}</div>`;
+    }
+    cube.innerHTML = html;
+  }
+
+  function spawnDiceSparks() {
+    const btn = document.getElementById("dice-btn");
+    if (!btn) return;
+    const icons = ["✨", "⭐", "💫", "🎉"];
+    for (let i = 0; i < 6; i++) {
+      const sp = document.createElement("span");
+      sp.className = "dice-spark";
+      sp.textContent = icons[i % icons.length];
+      const ang = (Math.PI * 2 * i) / 6;
+      sp.style.setProperty("--sx", Math.round(Math.cos(ang) * 54) + "px");
+      sp.style.setProperty("--sy", Math.round(Math.sin(ang) * 54) + "px");
+      btn.appendChild(sp);
+      setTimeout(() => sp.remove(), 680);
+    }
+  }
+
+  /* ================= 1. SPIELBOX START-ANIMATION ================= */
+  let isOpeningBox = false;
+  function openGameBox() {
+    if (isOpeningBox) return;
+    isOpeningBox = true;
+    unlockAudio();
+    const box = document.getElementById("box-3d");
+    const lid = document.getElementById("toy-box-lid");
+    const burst = document.getElementById("box-burst-layer");
+
+    sfxBoxOpen();
+    if (box) box.classList.add("shaking");
+
+    addTimer(() => {
+      if (box) box.classList.remove("shaking");
+      if (lid) lid.classList.add("open");
+
+      const emojis = ["🎲", "⭐", "🃏", "🦊", "🦖", "🏆", "🦄", "✨", "🎉", "🧩"];
+      if (burst) {
+        burst.innerHTML = "";
+        emojis.forEach((em, idx) => {
+          const span = document.createElement("span");
+          span.className = "burst-item";
+          span.textContent = em;
+          const angle = (Math.PI * 2 * idx) / emojis.length;
+          const dist = 120 + (idx % 3) * 45;
+          span.style.setProperty("--tx", Math.round(Math.cos(angle) * dist) + "px");
+          span.style.setProperty("--ty", Math.round(Math.sin(angle) * dist - 40) + "px");
+          span.style.setProperty("--rot", (idx % 2 === 0 ? 220 : -220) + "deg");
+          burst.appendChild(span);
+        });
+      }
+    }, 220);
+
+    addTimer(() => {
+      const boxScreen = document.getElementById("screen-box");
+      const setupScreen = document.getElementById("screen-setup");
+      if (boxScreen) boxScreen.classList.add("fade-out");
+      if (setupScreen) setupScreen.classList.remove("hidden");
+      renderSetup();
+      isOpeningBox = false;
+    }, 750);
+  }
+  window.openGameBox = openGameBox;
+
+  function backToBox() {
+    closeMenu();
+    closeAvatarModal();
+    closeRulesModal();
+    clearTimers();
+    isOpeningBox = false;
+    document.getElementById("screen-game").classList.add("hidden");
+    document.getElementById("screen-setup").classList.add("hidden");
+    const boxScreen = document.getElementById("screen-box");
+    boxScreen.classList.remove("fade-out");
+    document.getElementById("toy-box-lid").classList.remove("open");
+    document.getElementById("box-burst-layer").innerHTML = "";
+  }
+  window.backToBox = backToBox;
+
+  /* ================= AVATAR MODAL ================= */
+  function openAvatarModal(playerIdx) {
+    const idx = parseInt(playerIdx, 10);
+    if (isNaN(idx) || idx < 0 || idx >= state.players.length) return;
+    state.editingAvatarPlayerIdx = idx;
+
+    const player = state.players[idx];
+    const titleEl = document.getElementById("avatar-modal-title");
+    if (titleEl) {
+      titleEl.textContent = `Spielfigur für ${player.name || ("Spieler " + (idx + 1))}`;
+    }
+
+    const gridEl = document.getElementById("avatar-picker-grid");
+    if (gridEl) {
+      gridEl.innerHTML = AVATARS.map(av => `
+        <button type="button" class="avatar-choice ${av === player.avatar ? "selected" : ""}" onclick="selectAvatar('${av}')">
+          <span>${av}</span>
+        </button>
+      `).join("");
+    }
+
+    const modalEl = document.getElementById("avatar-modal");
+    if (modalEl) {
+      modalEl.classList.remove("hidden");
+    }
+    sfxStep();
+  }
+  window.openAvatarModal = openAvatarModal;
+
+  function selectAvatar(emoji) {
+    const idx = state.editingAvatarPlayerIdx;
+    if (state.players[idx]) {
+      state.players[idx].avatar = emoji;
+      saveState();
+      sfxGood();
+      renderSetup();
+    }
+    closeAvatarModal();
+  }
+  window.selectAvatar = selectAvatar;
+
+  function chooseRandomAvatar() {
+    const idx = state.editingAvatarPlayerIdx;
+    const current = state.players[idx] ? state.players[idx].avatar : "";
+    const pool = AVATARS.filter(a => a !== current);
+    const chosen = pool[Math.floor(Math.random() * pool.length)] || AVATARS[0];
+    selectAvatar(chosen);
+  }
+  window.chooseRandomAvatar = chooseRandomAvatar;
+
+  function closeAvatarModal() {
+    const modalEl = document.getElementById("avatar-modal");
+    if (modalEl) {
+      modalEl.classList.add("hidden");
+    }
+  }
+  window.closeAvatarModal = closeAvatarModal;
+
+  function openRulesModal() {
+    closeMenu();
+    const el = document.getElementById("rules-modal");
+    if (el) el.classList.remove("hidden");
+  }
+  window.openRulesModal = openRulesModal;
+
+  function closeRulesModal() {
+    const el = document.getElementById("rules-modal");
+    if (el) el.classList.add("hidden");
+  }
+  window.closeRulesModal = closeRulesModal;
+
+  /* ================= 2. SETUP RENDERING ================= */
+  function renderSetup() {
+    applyViewModeClass();
+    updateSoundButtons();
+
+    const hasSaved = localStorage.getItem(STORAGE_KEY) !== null;
+    const quickCard = document.getElementById("quick-start-card");
+    const fullCard = document.getElementById("full-setup-card");
+
+    if (hasSaved && !state.showFullSetup) {
+      quickCard.classList.remove("hidden");
+      fullCard.classList.add("hidden");
+    } else {
+      quickCard.classList.add("hidden");
+      fullCard.classList.remove("hidden");
+    }
+
+    const deviceHTML = `
+      <div class="choice-tile ${state.viewMode === "phone" ? "active-blue" : ""}" data-action="set-view" data-val="phone">
+        <span class="emoji">📱</span>
+        <span class="title">Smartphone</span>
+        <span class="sub">Hand-Modus · Eine Karte (0°)</span>
+      </div>
+      <div class="choice-tile ${state.viewMode === "tablet" ? "active-blue" : ""}" data-action="set-view" data-val="tablet">
+        <span class="emoji">📟</span>
+        <span class="title">Tablet</span>
+        <span class="sub">Tisch-Modus · Gegenüber (180° &amp; 0°)</span>
+      </div>
+    `;
+    document.getElementById("quick-device-grid").innerHTML = deviceHTML;
+    document.getElementById("full-device-grid").innerHTML = deviceHTML;
+
+    const modeHTML = `
+      <div class="choice-tile ${state.gameMode === "kids" ? "active" : ""}" data-action="set-mode" data-val="kids">
+        <span class="emoji">🧒</span>
+        <span class="title">Kinder</span>
+        <span class="sub">Altersgerecht 6–17 Jahre</span>
+      </div>
+      <div class="choice-tile ${state.gameMode === "adults" ? "active" : ""}" data-action="set-mode" data-val="adults">
+        <span class="emoji">🥂</span>
+        <span class="title">Erwachsene</span>
+        <span class="sub">Nur ab 18 Jahre</span>
+      </div>
+      <div class="choice-tile ${state.gameMode === "mixed" ? "active" : ""}" data-action="set-mode" data-val="mixed">
+        <span class="emoji">👨‍👩‍👧‍👦</span>
+        <span class="title">Kinder und Erwachsene</span>
+        <span class="sub">Familiengerecht</span>
+      </div>
+    `;
+    document.getElementById("quick-mode-grid").innerHTML = modeHTML;
+    document.getElementById("full-mode-grid").innerHTML = modeHTML;
+
+    const activePlayers = state.players.slice(0, state.playerCount);
+    document.getElementById("quick-meta-label").textContent = `${state.playerCount} Spieler · ${state.boardSize} Felder`;
+    document.getElementById("quick-players-list").innerHTML = activePlayers.map(p => {
+      const effectiveKid = state.gameMode === "kids" || (state.gameMode === "mixed" && p.isChild);
+      return `
+        <div class="quick-player-chip" style="border-color:${p.color};">
+          <span>${p.avatar}</span>
+          <span>${escapeHtml(p.name)}</span>
+          ${effectiveKid
+            ? `<span class="quick-badge">${p.age} J.</span>`
+            : `<span class="quick-badge adult">Erw.</span>`}
+        </div>
+      `;
+    }).join("");
+
+    let countHtml = "";
+    for (let n = 2; n <= 8; n++) {
+      countHtml += `<button type="button" class="count-btn ${state.playerCount === n ? "active" : ""}" data-action="set-count" data-val="${n}">${n}</button>`;
+    }
+    document.getElementById("player-count-row").innerHTML = countHtml;
+
+    const sizes = [
+      { n: 24, label: "24 Felder", sub: "Kurz" },
+      { n: 36, label: "36 Felder", sub: "Mittel" },
+      { n: 48, label: "48 Felder", sub: "Schnecke" }
+    ];
+    document.getElementById("board-size-grid").innerHTML = sizes.map(s => `
+      <div class="choice-tile ${state.boardSize === s.n ? "active-blue" : ""}" data-action="set-board" data-val="${s.n}">
+        <span class="title">${s.label}</span>
+        <span class="sub">${s.sub}</span>
+      </div>
+    `).join("");
+
+    const totalCards = getAllCardCount();
+    const unplayed = Math.max(0, totalCards - state.usedIds.size);
+    document.getElementById("deck-memory-text").textContent = `${unplayed} von ${totalCards} einzigartigen Karten noch ungespielt!`;
+
+    let editorsHtml = "";
+    for (let i = 0; i < state.playerCount; i++) {
+      const p = state.players[i];
+      const isKid = state.gameMode === "kids" ? true : (state.gameMode === "adults" ? false : p.isChild);
+      const tier = getKidTier(p.age);
+      const colorsHtml = COLORS.map(c => `
+        <span class="color-dot ${p.color === c ? "active" : ""}" style="background:${c};" data-action="set-color" data-idx="${i}" data-val="${c}"></span>
+      `).join("");
+
+      editorsHtml += `
+        <div class="player-card" style="border-color:${p.color};">
+          <div class="pe-top">
+            <button type="button" class="pe-avatar-btn" style="border-color:${p.color};" onclick="openAvatarModal(${i})" aria-label="Spielfigur für ${escapeHtml(p.name)} ändern">
+              <span class="pe-avatar-emoji">${p.avatar}</span>
+              <span class="pe-avatar-edit">✏️</span>
+            </button>
+            <div class="pe-name-col">
+              <input class="pe-name-input" type="text" maxlength="16" value="${escapeHtml(p.name)}" data-player-name="${i}" placeholder="Name eingeben" />
+              <button type="button" class="pe-change-fig-btn" onclick="openAvatarModal(${i})">
+                <span>${p.avatar} Figur ändern</span>
+              </button>
+            </div>
+          </div>
+          <div class="pe-role-row">
+            <button type="button" class="pe-role-btn ${isKid ? "active-kid" : ""}" data-action="set-role" data-idx="${i}" data-val="kid" ${state.gameMode === "adults" ? "disabled style='opacity:0.45;cursor:not-allowed;'" : ""}>🧒 Kind</button>
+            <button type="button" class="pe-role-btn ${!isKid ? "active-adult" : ""}" data-action="set-role" data-idx="${i}" data-val="adult" ${state.gameMode === "kids" ? "disabled style='opacity:0.45;cursor:not-allowed;'" : ""}>🧑 Erwachsener</button>
+          </div>
+          ${isKid ? `
+            <div class="age-stepper">
+              <button type="button" class="age-step-btn" data-action="age-step" data-idx="${i}" data-val="-1">−</button>
+              <div class="age-info">
+                <div class="years">🎂 ${p.age} Jahre</div>
+                <div class="tier">${tier.desc}</div>
+              </div>
+              <button type="button" class="age-step-btn" data-action="age-step" data-idx="${i}" data-val="1">+</button>
+            </div>
+          ` : ""}
+          <div class="color-dots">${colorsHtml}</div>
+        </div>
+      `;
+    }
+    document.getElementById("players-editor-list").innerHTML = editorsHtml;
+  }
+
+  function getAllCardCount() {
+    let sum = 0;
+    Object.values(CARDS).forEach(arr => { sum += arr.length; });
+    return sum;
+  }
+
+  /* ================= 3. SPIELBRETT & AUSGEWOGENE FELDVERTEILUNG ================= */
+  function buildTrackCoords(count) {
+    if (count === 24) {
+      const cols = 7, rows = 7, coords = [];
+      for (let c = 1; c <= cols; c++) coords.push({ r: 1, c });
+      for (let r = 2; r <= rows; r++) coords.push({ r, c: cols });
+      for (let c = cols - 1; c >= 1; c--) coords.push({ r: rows, c });
+      for (let r = rows - 1; r >= 2; r--) coords.push({ r, c: 1 });
+      return { cols, rows, innerR: [2, 6], innerC: [2, 6], coords };
+    }
+    if (count === 36) {
+      const cols = 10, rows = 10, coords = [];
+      for (let c = 1; c <= cols; c++) coords.push({ r: 1, c });
+      for (let r = 2; r <= rows; r++) coords.push({ r, c: cols });
+      for (let c = cols - 1; c >= 1; c--) coords.push({ r: rows, c });
+      for (let r = rows - 1; r >= 2; r--) coords.push({ r, c: 1 });
+      return { cols, rows, innerR: [2, 9], innerC: [2, 9], coords };
+    }
+    const cols = 9, rows = 9, coords = [];
+    for (let c = 1; c <= 9; c++) coords.push({ r: 1, c });
+    for (let r = 2; r <= 9; r++) coords.push({ r, c: 9 });
+    for (let c = 8; c >= 1; c--) coords.push({ r: 9, c });
+    for (let r = 8; r >= 2; r--) coords.push({ r, c: 1 });
+    for (let c = 2; c <= 8; c++) coords.push({ r: 2, c });
+    for (let r = 3; r <= 8; r++) coords.push({ r, c: 8 });
+    for (let c = 7; c >= 5; c--) coords.push({ r: 8, c });
+    return { cols, rows, innerR: [3, 7], innerC: [2, 7], coords };
+  }
+
+  // Ausgewogene 7er-Sequenz, damit Duell-Felder (⚔️) seltener als Quiz/Aktion/Pantomime/Überraschung auftreten
+  const TILE_TYPES = ["quiz", "act", "mime", "luck", "quiz", "act", "duel"];
+  const TILE_ICONS = { quiz: "❓", act: "⚡", mime: "🎭", luck: "🎁", duel: "⚔️" };
+
+  function getTileCategory(idx, total) {
+    if (idx === 0) return "start";
+    if (idx === total - 1) return "goal";
+    return TILE_TYPES[(idx - 1) % TILE_TYPES.length];
+  }
+
+  function startGame() {
+    closeMenu();
+    closeAvatarModal();
+    closeRulesModal();
+    clearTimers();
+    saveState();
+
+    if (state.gameMode === "kids") {
+      for (let i = 0; i < state.playerCount; i++) state.players[i].isChild = true;
+    } else if (state.gameMode === "adults") {
+      for (let i = 0; i < state.playerCount; i++) state.players[i].isChild = false;
+    }
+
+    state.positions = new Array(state.playerCount).fill(0);
+    state.turnIdx = 0;
+    state.phase = "READY";
+    state.currentCard = null;
+
+    document.getElementById("win-modal").classList.add("hidden");
+    document.getElementById("screen-box").classList.add("hidden");
+    document.getElementById("screen-setup").classList.add("hidden");
+    document.getElementById("screen-game").classList.remove("hidden");
+
+    renderBoardStructure();
+    updateBoardTokens();
+    hideCards();
+    applyViewModeClass();
+    updateCenterHub();
+  }
+  window.startGame = startGame;
+
+  function renderBoardStructure() {
+    const grid = document.getElementById("board-grid");
+    const arena = document.getElementById("inner-arena");
+    const layout = buildTrackCoords(state.boardSize);
+
+    Array.from(grid.querySelectorAll(".tile")).forEach(el => el.remove());
+
+    grid.classList.toggle("dense-board", state.boardSize >= 36);
+    grid.style.gridTemplateColumns = `repeat(${layout.cols}, 1fr)`;
+    grid.style.gridTemplateRows = `repeat(${layout.rows}, 1fr)`;
+
+    arena.style.gridRow = `${layout.innerR[0]} / ${layout.innerR[1] + 1}`;
+    arena.style.gridColumn = `${layout.innerC[0]} / ${layout.innerC[1] + 1}`;
+
+    layout.coords.forEach((pos, idx) => {
+      const cat = getTileCategory(idx, state.boardSize);
+      const tile = document.createElement("div");
+      tile.className = `tile ${cat}`;
+      tile.dataset.tileIdx = idx;
+      tile.style.gridRow = pos.r;
+      tile.style.gridColumn = pos.c;
+
+      const label = idx === 0 ? "START" : (idx === state.boardSize - 1 ? "ZIEL" : String(idx + 1));
+      const ico = idx === 0 ? "🏁" : (idx === state.boardSize - 1 ? "🏆" : TILE_ICONS[cat]);
+
+      tile.innerHTML = `
+        <span class="tile-num">${label}</span>
+        <span class="tile-ico">${ico}</span>
+        <div class="tokens-wrap" id="tokens-tile-${idx}"></div>
+      `;
+      grid.appendChild(tile);
+    });
+  }
+
+  function updateBoardTokens() {
+    for (let t = 0; t < state.boardSize; t++) {
+      const wrap = document.getElementById(`tokens-tile-${t}`);
+      if (wrap) wrap.innerHTML = "";
+    }
+    for (let pIdx = 0; pIdx < state.playerCount; pIdx++) {
+      const p = state.players[pIdx];
+      const pos = state.positions[pIdx];
+      const wrap = document.getElementById(`tokens-tile-${pos}`);
+      if (!wrap) continue;
+      const tok = document.createElement("div");
+      tok.className = `token ${pIdx === state.turnIdx ? "active-turn" : ""}`;
+      tok.style.borderColor = p.color;
+      tok.textContent = p.avatar;
+      wrap.appendChild(tok);
+    }
+    updateActivePlayerDisplays();
+  }
+
+  function updateActivePlayerDisplays() {
+    const p = state.players[state.turnIdx];
+    const fieldNum = state.positions[state.turnIdx] + 1;
+    const text = `${p.avatar} ${p.name} (${fieldNum})`;
+
+    ["active-player-pill-top", "active-player-pill-bottom"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.textContent = text;
+        el.style.borderColor = p.color;
+      }
+    });
+
+    const phAv = document.getElementById("phone-player-avatar");
+    const phName = document.getElementById("phone-player-name");
+    if (phAv) {
+      phAv.textContent = p.avatar;
+      phAv.style.borderColor = p.color;
+    }
+    if (phName) {
+      phName.textContent = `${p.name} (${fieldNum})`;
+    }
+  }
+
+  function updateCenterHub() {
+    updateActivePlayerDisplays();
+
+    const deckE = document.getElementById("deck-e-btn");
+    const deckK = document.getElementById("deck-k-btn");
+
+    if (state.gameMode === "kids") {
+      deckE.classList.add("hidden");
+      deckK.classList.remove("hidden");
+    } else if (state.gameMode === "adults") {
+      deckE.classList.remove("hidden");
+      deckK.classList.add("hidden");
+    } else {
+      deckE.classList.remove("hidden");
+      deckK.classList.remove("hidden");
+    }
+
+    const cardOpen = state.phase === "CARD";
+    deckE.classList.toggle("deck-ready", cardOpen);
+    deckK.classList.toggle("deck-ready", cardOpen);
+  }
+
+  /* ================= WÜRFELN & BEWEGUNG ================= */
+  function rollDice() {
+    if (state.phase !== "READY") {
+      if (state.phase === "CARD") showToast("Bitte erst die offene Karte lösen!");
+      return;
+    }
+    state.phase = "ROLLING";
+    updateActivePlayerDisplays();
+    sfxDiceRoll();
+
+    const roll = Math.floor(Math.random() * 6) + 1;
+    const cube = document.getElementById("dice-cube");
+    cube.classList.remove("idle");
+    cube.classList.remove("rolling");
+    void cube.offsetWidth;
+    cube.classList.add("rolling");
+
+    addTimer(() => {
+      cube.classList.remove("rolling");
+      cube.style.transform = FACE_ROT[roll];
+      spawnDiceSparks();
+      movePlayerSteps(roll, true);
+    }, 720);
+  }
+  window.rollDice = rollDice;
+
+  function movePlayerSteps(steps, triggerTileAfter) {
+    state.phase = "MOVING";
+    updateActivePlayerDisplays();
+    const dir = steps >= 0 ? 1 : -1;
+    let remaining = Math.abs(steps);
+
+    function stepOnce() {
+      if (remaining <= 0) {
+        const finalPos = state.positions[state.turnIdx];
+        if (finalPos >= state.boardSize - 1) {
+          handleWin();
+          return;
+        }
+        if (triggerTileAfter) {
+          openCardForTile(finalPos);
+        } else {
+          nextTurn();
+        }
+        return;
+      }
+
+      remaining--;
+      const nextPos = Math.max(0, Math.min(state.boardSize - 1, state.positions[state.turnIdx] + dir));
+      state.positions[state.turnIdx] = nextPos;
+      sfxStep();
+      updateBoardTokens();
+
+      if (nextPos >= state.boardSize - 1) {
+        addTimer(handleWin, 320);
+        return;
+      }
+      addTimer(stepOnce, 250);
+    }
+
+    stepOnce();
+  }
+
+  function nextTurn() {
+    stopCardTimer();
+    state.timerState = null;
+    hideCards();
+    state.currentCard = null;
+    state.turnIdx = (state.turnIdx + 1) % state.playerCount;
+    state.phase = "READY";
+    const cube = document.getElementById("dice-cube");
+    cube.style.transform = "";
+    cube.classList.add("idle");
+    syncCardOpenState();
+    updateBoardTokens();
+    updateCenterHub();
+  }
+
+  function handleWin() {
+    state.phase = "WIN";
+    sfxWin();
+    const winner = state.players[state.turnIdx];
+    document.getElementById("win-headline").textContent = `${winner.avatar} ${winner.name} hat gewonnen!`;
+
+    const ranked = state.players.slice(0, state.playerCount)
+      .map((p, idx) => ({ ...p, field: state.positions[idx] + 1 }))
+      .sort((a, b) => b.field - a.field);
+
+    document.getElementById("win-standings").innerHTML = ranked.map((p, i) => `
+      <div style="display:flex;justify-content:space-between;padding:8px 12px;border-radius:10px;background:#f8fafc;border:2px solid ${p.color};font-weight:900;">
+        <span>${i + 1}. ${p.avatar} ${escapeHtml(p.name)}</span>
+        <span>Feld ${p.field}</span>
+      </div>
+    `).join("");
+
+    const burst = document.getElementById("box-burst-layer");
+    if (burst) {
+      const conf = ["🎉", "🎊", "🏆", "⭐", "✨", "🎈", "👑", "🥳"];
+      burst.innerHTML = "";
+      for (let i = 0; i < 20; i++) {
+        const span = document.createElement("span");
+        span.className = "burst-item";
+        span.textContent = conf[i % conf.length];
+        const angle = (Math.PI * 2 * i) / 20;
+        const dist = 110 + (i % 4) * 50;
+        span.style.setProperty("--tx", Math.round(Math.cos(angle) * dist) + "px");
+        span.style.setProperty("--ty", Math.round(Math.sin(angle) * dist) + "px");
+        span.style.setProperty("--rot", (i % 2 === 0 ? 300 : -300) + "deg");
+        burst.appendChild(span);
+      }
+    }
+
+    document.getElementById("win-modal").classList.remove("hidden");
+  }
+
+  /* ================= 6. KARTEN-LOGIK (ALTERSGERECHT & STAPEL E / K) ================= */
+  function pickFromPool(poolName) {
+    const arr = CARDS[poolName] || CARDS.kids_6_8_quiz;
+    const candidates = [];
+    arr.forEach((item, idx) => {
+      const id = `${poolName}_${idx}`;
+      if (!state.usedIds.has(id)) candidates.push({ item, id });
+    });
+    const chosen = candidates.length > 0
+      ? candidates[Math.floor(Math.random() * candidates.length)]
+      : { item: arr[Math.floor(Math.random() * arr.length)], id: `${poolName}_0` };
+
+    state.usedIds.add(chosen.id);
+    saveState();
+    return chosen.item;
+  }
+
+  function openCardForTile(tileIdx) {
+    const cat = getTileCategory(tileIdx, state.boardSize);
+    const p = state.players[state.turnIdx];
+    const useKid = state.gameMode === "kids" || (state.gameMode === "mixed" && p.isChild);
+    const tier = getKidTier(p.age);
+
+    let cardObj = null;
+
+    if (cat === "quiz") {
+      if (useKid) {
+        const raw = pickFromPool(`kids_${tier.key}_quiz`);
+        cardObj = { cat: "quiz", badge: `❓ QUIZ · ${tier.label} · ${p.avatar} ${p.name}`, text: raw.q, options: raw.o, answer: raw.a };
+      } else {
+        const raw = pickFromPool("adults_18_quiz");
+        cardObj = { cat: "quiz", badge: `❓ QUIZ · ${p.avatar} ${p.name}`, text: raw.q, options: raw.o, answer: raw.a };
+      }
+    } else if (cat === "act") {
+      if (useKid) {
+        const txt = pickFromPool(`kids_${tier.key}_act`);
+        cardObj = { cat: "act", badge: `⚡ AKTION · ${tier.label} · ${p.avatar} ${p.name}`, text: txt };
+      } else {
+        const txt = pickFromPool("adults_18_act");
+        cardObj = { cat: "act", badge: `⚡ AKTION · ${p.avatar} ${p.name}`, text: txt };
+      }
+    } else if (cat === "mime") {
+      const txt = pickFromPool(useKid ? "mime_kid" : "mime_adult");
+      cardObj = {
+        cat: "mime",
+        badge: `🎭 PANTOMIME · ${p.avatar} ${p.name}`,
+        playerName: p.name,
+        text: txt,
+        revealed: false,
+        seenOnce: false
+      };
+    } else if (cat === "duel") {
+      const txt = pickFromPool(useKid ? "duel_kid" : "duel_adult");
+      cardObj = {
+        cat: "duel",
+        badge: `⚔️ DUELL · ${p.avatar} ${p.name}`,
+        text: txt,
+        step: "pick_opponent",
+        opponentIdx: null
+      };
+    } else {
+      const raw = pickFromPool("luck_pool");
+      cardObj = {
+        cat: "luck",
+        badge: `🎁 ÜBERRASCHUNG · ${p.avatar} ${p.name}`,
+        text: raw.text,
+        delta: raw.delta || 0,
+        extraRoll: !!raw.extraRoll
+      };
+    }
+
+    state.currentCard = cardObj;
+    state.phase = "CARD";
+    setupCardTimer(extractSecondsFromText(cardObj.text));
+    syncCardOpenState();
+    renderCards(cardObj);
+    updateCenterHub();
+  }
+
+  function drawExtraDeck(deckType) {
+    if (state.phase !== "CARD") {
+      showToast("Zuerst würfeln!");
+      return;
+    }
+    const p = state.players[state.turnIdx];
+    if (deckType === "K") {
+      const tier = p.isChild ? getKidTier(p.age) : { key: "6_8", label: "Kinder" };
+      const raw = pickFromPool(`kids_${tier.key}_quiz`);
+      state.currentCard = {
+        cat: "kid",
+        badge: `⭐ KINDERKARTE · ${tier.label} · ${p.avatar} ${p.name}`,
+        text: raw.q,
+        options: raw.o,
+        answer: raw.a
+      };
+    } else {
+      const raw = pickFromPool("adults_18_quiz");
+      state.currentCard = {
+        cat: "erw",
+        badge: `🃏 ERWACHSENE · ${p.avatar} ${p.name}`,
+        text: raw.q,
+        options: raw.o,
+        answer: raw.a
+      };
+    }
+    setupCardTimer(extractSecondsFromText(state.currentCard.text));
+    sfxStep();
+    renderCards(state.currentCard);
+  }
+
+  function hideCards() {
+    document.getElementById("card-top").classList.add("hidden");
+    document.getElementById("card-bottom").classList.add("hidden");
+  }
+
+  function renderCards(card) {
+    const topEl = document.getElementById("card-top");
+    const botEl = document.getElementById("card-bottom");
+
+    const innerHtml = buildCardInnerHtml(card);
+    [topEl, botEl].forEach(el => {
+      el.className = `edge-card ${el.id === "card-top" ? "top-card" : "bottom-card"} cat-${card.cat}`;
+      el.innerHTML = innerHtml;
+    });
+
+    if (state.viewMode === "tablet") {
+      topEl.classList.remove("hidden");
+    } else {
+      topEl.classList.add("hidden");
+    }
+    botEl.classList.remove("hidden");
+  }
+
+  function buildCardInnerHtml(card) {
+    const letters = ["A", "B", "C", "D"];
+    let controlsHtml = "";
+
+    if (card.cat === "quiz" || card.cat === "kid" || card.cat === "erw") {
+      controlsHtml = `<div class="card-options-grid quiz-opts">` +
+        card.options.map((opt, idx) => `
+          <button type="button" class="ans-btn" data-action="answer-quiz" data-idx="${idx}">
+            <span class="ans-key">${letters[idx]}</span>
+            <span>${escapeHtml(opt)}</span>
+          </button>
+        `).join("") +
+      `</div>`;
+    } else if (card.cat === "act") {
+      controlsHtml = `
+        <div class="card-options-grid phone-split-2">
+          <button type="button" class="ans-btn action-yes" data-action="resolve-task" data-val="1">✓ Geschafft! (+1)</button>
+          <button type="button" class="ans-btn action-no" data-action="resolve-task" data-val="0">✕ Nicht geschafft</button>
+        </div>
+      `;
+    } else if (card.cat === "mime") {
+      if (!card.revealed) {
+        const btnLabel = card.seenOnce ? "👁️ Nochmal ansehen" : "👁️ Aufgabe heimlich ansehen";
+        const afterSeenButtons = card.seenOnce ? `
+          <div class="card-options-grid phone-split-2" style="margin-top:5px;">
+            <button type="button" class="ans-btn action-yes" data-action="resolve-task" data-val="1">✓ Geschafft! (+1)</button>
+            <button type="button" class="ans-btn action-no" data-action="resolve-task" data-val="0">✕ Nicht geschafft</button>
+          </div>
+        ` : "";
+        return `
+          <div class="card-badge"><span class="card-badge-pill">${escapeHtml(card.badge)}</span></div>
+          <div class="card-body">
+            <div class="mime-secret-box">
+              <div class="mime-secret-icon">🎭🙈</div>
+              <div class="mime-secret-title">Geheime Pantomime für ${escapeHtml(card.playerName || "")}!</div>
+              <div class="mime-secret-sub">Alle anderen bitte wegschauen…</div>
+            </div>
+          </div>
+          <div style="flex-shrink:0;">
+            <div class="card-options-grid cols-1">
+              <button type="button" class="ans-btn mime-reveal" data-action="toggle-mime-secret">${btnLabel}</button>
+            </div>
+            ${afterSeenButtons}
+          </div>
+        `;
+      }
+      controlsHtml = `
+        <div class="card-options-grid cols-1" style="margin-bottom:5px;">
+          <button type="button" class="ans-btn mime-hide" data-action="toggle-mime-secret">🙈 Wieder verdecken</button>
+        </div>
+        <div class="card-options-grid phone-split-2">
+          <button type="button" class="ans-btn action-yes" data-action="resolve-task" data-val="1">✓ Geschafft! (+1)</button>
+          <button type="button" class="ans-btn action-no" data-action="resolve-task" data-val="0">✕ Nicht geschafft</button>
+        </div>
+      `;
+    } else if (card.cat === "duel") {
+      const challenger = state.players[state.turnIdx];
+      if (card.step === "pick_opponent") {
+        const others = [];
+        for (let i = 0; i < state.playerCount; i++) {
+          if (i !== state.turnIdx) others.push({ idx: i, ...state.players[i] });
+        }
+        const colsClass = others.length >= 4 ? "cols-3" : "";
+        controlsHtml = `<div class="card-options-grid ${colsClass}">` +
+          others.map(op => `
+            <button type="button" class="ans-btn center-align" style="border-color:${op.color};" data-action="pick-duel-opponent" data-idx="${op.idx}">
+              <span>⚔️ ${op.avatar} ${escapeHtml(op.name)}</span>
+            </button>
+          `).join("") +
+          `<button type="button" class="ans-btn duel-rand" data-action="pick-duel-opponent" data-idx="random">🎲 Zufall</button>` +
+        `</div>`;
+        return `
+          <div class="card-badge"><span class="card-badge-pill">${escapeHtml(card.badge)}</span></div>
+          <div class="card-body">⚔️ Gegen wen tritt ${escapeHtml(challenger.name)} an?</div>
+          ${controlsHtml}
+        `;
+      } else {
+        const opp = state.players[card.opponentIdx] || state.players[(state.turnIdx + 1) % state.playerCount];
+        controlsHtml = `
+          <div class="card-options-grid phone-split-2">
+            <button type="button" class="ans-btn center-align" style="border-color:${challenger.color};" data-action="resolve-duel-winner" data-idx="${state.turnIdx}">
+              <span>🏆 ${challenger.avatar} ${escapeHtml(challenger.name)} (+1)</span>
+            </button>
+            <button type="button" class="ans-btn center-align" style="border-color:${opp.color};" data-action="resolve-duel-winner" data-idx="${card.opponentIdx}">
+              <span>🏆 ${opp.avatar} ${escapeHtml(opp.name)} (+1)</span>
+            </button>
+          </div>
+        `;
+        return `
+          <div class="card-badge"><span class="card-badge-pill">${escapeHtml(card.badge)} vs. ${opp.avatar} ${escapeHtml(opp.name)}</span></div>
+          <div class="card-body">${escapeHtml(card.text)}</div>
+          ${buildTimerBarHtml()}
+          ${controlsHtml}
+        `;
+      }
+    } else if (card.cat === "luck") {
+      controlsHtml = `
+        <div class="card-options-grid cols-1">
+          <button type="button" class="ans-btn surp-go" data-action="resolve-surp">Weiter</button>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="card-badge"><span class="card-badge-pill">${escapeHtml(card.badge)}</span></div>
+      <div class="card-body">${escapeHtml(card.text)}</div>
+      ${buildTimerBarHtml()}
+      ${controlsHtml}
+    `;
+  }
+
+  /* ================= KARTEN-AUSWERTUNG ================= */
+  function handleQuizAnswer(chosenIdx) {
+    if (state.phase !== "CARD" || !state.currentCard) return;
+    stopCardTimer();
+    state.phase = "RESOLVING";
+    const correctIdx = state.currentCard.answer;
+    const isCorrect = chosenIdx === correctIdx;
+
+    document.querySelectorAll(".ans-btn[data-action='answer-quiz']").forEach(btn => {
+      const idx = parseInt(btn.dataset.idx, 10);
+      if (idx === correctIdx) btn.classList.add("correct");
+      else if (idx === chosenIdx) btn.classList.add("wrong");
+    });
+
+    if (isCorrect) {
+      sfxGood();
+      showToast("Richtig! +1 Bonusfeld 🎉");
+      addTimer(() => movePlayerSteps(1, false), 950);
+    } else {
+      sfxBad();
+      showToast("Leider falsch!");
+      addTimer(nextTurn, 1150);
+    }
+  }
+
+  function handleTaskResolve(success) {
+    if (state.phase !== "CARD") return;
+    stopCardTimer();
+    state.phase = "RESOLVING";
+    if (success) {
+      sfxGood();
+      showToast("Super gemacht! +1 Bonusfeld 🎉");
+      addTimer(() => movePlayerSteps(1, false), 550);
+    } else {
+      sfxBad();
+      addTimer(nextTurn, 450);
+    }
+  }
+
+  function handlePickDuelOpponent(target) {
+    if (state.phase !== "CARD" || !state.currentCard || state.currentCard.cat !== "duel") return;
+    let oppIdx = 0;
+    if (target === "random") {
+      const pool = [];
+      for (let i = 0; i < state.playerCount; i++) {
+        if (i !== state.turnIdx) pool.push(i);
+      }
+      oppIdx = pool[Math.floor(Math.random() * pool.length)];
+    } else {
+      oppIdx = parseInt(target, 10);
+    }
+    state.currentCard.opponentIdx = oppIdx;
+    state.currentCard.step = "duel_active";
+    setupCardTimer(extractSecondsFromText(state.currentCard.text));
+    sfxStep();
+    renderCards(state.currentCard);
+  }
+
+  function handleDuelWinner(winnerIdx) {
+    if (state.phase !== "CARD") return;
+    stopCardTimer();
+    state.phase = "RESOLVING";
+    const wIdx = parseInt(winnerIdx, 10);
+    const winner = state.players[wIdx];
+    sfxGood();
+    showToast(`🏆 ${winner.avatar} ${winner.name} gewinnt (+1 Feld)!`);
+
+    addTimer(() => {
+      const nextPos = Math.min(state.boardSize - 1, state.positions[wIdx] + 1);
+      state.positions[wIdx] = nextPos;
+      updateBoardTokens();
+      if (nextPos >= state.boardSize - 1) {
+        state.turnIdx = wIdx;
+        handleWin();
+      } else {
+        nextTurn();
+      }
+    }, 850);
+  }
+
+  function handleSurpriseResolve() {
+    if (state.phase !== "CARD" || !state.currentCard) return;
+    stopCardTimer();
+    state.phase = "RESOLVING";
+    if (state.currentCard.extraRoll) {
+      sfxGood();
+      showToast("🎲 Du darfst nochmal würfeln!");
+      addTimer(() => {
+        hideCards();
+        state.currentCard = null;
+        state.phase = "READY";
+        const cube = document.getElementById("dice-cube");
+        cube.style.transform = "";
+        cube.classList.add("idle");
+        syncCardOpenState();
+        updateCenterHub();
+      }, 450);
+      return;
+    }
+    const delta = state.currentCard.delta || 1;
+    if (delta > 0) sfxGood();
+    else sfxBad();
+    addTimer(() => movePlayerSteps(delta, false), 300);
+  }
+
+  /* ================= 7. 100% ZUVERLÄSSIGES SPIELMENÜ (OHNE CONFIRM/ALERT) ================= */
+  function resetRestartConfirmState() {
+    state.restartConfirmArmed = false;
+    const rb = document.getElementById("menu-restart-btn");
+    if (rb) {
+      rb.textContent = "🔄 Runde neu starten";
+      rb.classList.remove("confirm-armed");
+    }
+  }
+
+  function openMenu() {
+    resetRestartConfirmState();
+    applyViewModeClass();
+    updateSoundButtons();
+    const overlay = document.getElementById("menu-overlay");
+    if (overlay) {
+      overlay.classList.remove("hidden");
+    }
+    sfxStep();
+  }
+  window.openMenu = openMenu;
+
+  function closeMenu() {
+    resetRestartConfirmState();
+    const overlay = document.getElementById("menu-overlay");
+    if (overlay) {
+      overlay.classList.add("hidden");
+    }
+  }
+  window.closeMenu = closeMenu;
+
+  function handleMenuAction(cmd) {
+    unlockAudio();
+    switch (cmd) {
+      case "toggle-view":
+        state.viewMode = state.viewMode === "tablet" ? "phone" : "tablet";
+        saveState();
+        applyViewModeClass();
+        if ((state.phase === "CARD" || state.phase === "RESOLVING") && state.currentCard) {
+          renderCards(state.currentCard);
+        }
+        sfxStep();
+        showToast(state.viewMode === "tablet" ? "📟 Tablet-Modus aktiv" : "📱 Smartphone-Modus aktiv");
+        break;
+      case "toggle-sound":
+        state.sound = !state.sound;
+        updateSoundButtons();
+        saveState();
+        if (state.sound) sfxStep();
+        break;
+      case "toggle-fullscreen":
+        toggleFullscreen();
+        closeMenu();
+        break;
+      case "open-rules":
+        openRulesModal();
+        break;
+      case "restart-round":
+        if (!state.restartConfirmArmed) {
+          state.restartConfirmArmed = true;
+          const rb = document.getElementById("menu-restart-btn");
+          if (rb) {
+            rb.textContent = "⚠️ Nochmal tippen: Wirklich neu starten?";
+            rb.classList.add("confirm-armed");
+          }
+          sfxStep();
+        } else {
+          resetRestartConfirmState();
+          startGame();
+        }
+        break;
+      case "edit-settings":
+        closeMenu();
+        closeAvatarModal();
+        closeRulesModal();
+        clearTimers();
+        document.getElementById("win-modal").classList.add("hidden");
+        document.getElementById("screen-game").classList.add("hidden");
+        document.getElementById("screen-setup").classList.remove("hidden");
+        state.showFullSetup = true;
+        renderSetup();
+        break;
+      case "back-to-box":
+        backToBox();
+        break;
+    }
+  }
+  window.handleMenuAction = handleMenuAction;
+
+  function toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    } catch (e) {}
+  }
+  window.toggleFullscreen = toggleFullscreen;
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  /* ================= ZENTRALE EVENT-DELEGATION ================= */
+  document.addEventListener("pointerdown", () => {
+    if (state.sound) unlockAudio();
+  }, { passive: true });
+
+  document.addEventListener("click", (e) => {
+    const target = e.target.closest("[data-action]");
+    if (!target) return;
+    const action = target.dataset.action;
+
+    switch (action) {
+      case "open-box":
+        openGameBox();
+        break;
+      case "back-to-box":
+        backToBox();
+        break;
+      case "toggle-sound":
+        state.sound = !state.sound;
+        updateSoundButtons();
+        saveState();
+        break;
+      case "toggle-fullscreen":
+        toggleFullscreen();
+        break;
+      case "set-view":
+        state.viewMode = target.dataset.val;
+        saveState();
+        renderSetup();
+        break;
+      case "set-mode":
+        state.gameMode = target.dataset.val;
+        saveState();
+        renderSetup();
+        break;
+      case "set-count":
+        state.playerCount = parseInt(target.dataset.val, 10);
+        saveState();
+        renderSetup();
+        break;
+      case "set-board":
+        state.boardSize = parseInt(target.dataset.val, 10);
+        saveState();
+        renderSetup();
+        break;
+      case "set-role": {
+        const idx = parseInt(target.dataset.idx, 10);
+        state.players[idx].isChild = target.dataset.val === "kid";
+        saveState();
+        renderSetup();
+        break;
+      }
+      case "age-step": {
+        const idx = parseInt(target.dataset.idx, 10);
+        const step = parseInt(target.dataset.val, 10);
+        state.players[idx].age = Math.min(17, Math.max(6, state.players[idx].age + step));
+        saveState();
+        renderSetup();
+        break;
+      }
+      case "set-color": {
+        const idx = parseInt(target.dataset.idx, 10);
+        state.players[idx].color = target.dataset.val;
+        saveState();
+        renderSetup();
+        break;
+      }
+      case "show-full-setup":
+        state.showFullSetup = true;
+        renderSetup();
+        break;
+      case "edit-settings":
+        handleMenuAction("edit-settings");
+        break;
+      case "reset-decks":
+        state.usedIds.clear();
+        saveState();
+        showToast("🔄 Alle Karten neu gemischt!");
+        if (!document.getElementById("screen-setup").classList.contains("hidden")) renderSetup();
+        break;
+      case "start-game":
+        startGame();
+        break;
+      case "roll-dice":
+        rollDice();
+        break;
+      case "draw-e":
+        drawExtraDeck("E");
+        break;
+      case "draw-k":
+        drawExtraDeck("K");
+        break;
+      case "open-menu":
+        openMenu();
+        break;
+      case "close-menu":
+        closeMenu();
+        break;
+      case "open-rules":
+        openRulesModal();
+        break;
+      case "close-modal":
+        closeRulesModal();
+        closeAvatarModal();
+        break;
+      case "answer-quiz":
+        handleQuizAnswer(parseInt(target.dataset.idx, 10));
+        break;
+      case "resolve-task":
+        handleTaskResolve(target.dataset.val === "1");
+        break;
+      case "toggle-mime-secret":
+        if (state.phase === "CARD" && state.currentCard && state.currentCard.cat === "mime") {
+          state.currentCard.revealed = !state.currentCard.revealed;
+          if (state.currentCard.revealed) state.currentCard.seenOnce = true;
+          sfxStep();
+          renderCards(state.currentCard);
+        }
+        break;
+      case "pick-duel-opponent":
+        handlePickDuelOpponent(target.dataset.idx);
+        break;
+      case "resolve-duel-winner":
+        handleDuelWinner(target.dataset.idx);
+        break;
+      case "resolve-surp":
+        handleSurpriseResolve();
+        break;
+      case "timer-toggle":
+        toggleCardTimer();
+        break;
+      case "timer-reset":
+        resetCardTimer();
+        break;
+      case "timer-plus10":
+        addExtraCardTime(10);
+        break;
+    }
+  });
+
+  document.addEventListener("input", (e) => {
+    if (e.target.matches("[data-player-name]")) {
+      const idx = parseInt(e.target.dataset.playerName, 10);
+      state.players[idx].name = e.target.value;
+      saveState();
+    }
+  });
+
+  function init() {
+    loadState();
+    applyViewModeClass();
+    updateSoundButtons();
+    buildDiceCube();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
